@@ -73,7 +73,7 @@ function Timed({manifest,fields,detail,widgetKey}:Props) {
 interface Appointment { title:string; start:string; end:string; allDay:boolean; location?:string }
 function Agenda({manifest,fields,detail}:Props) {
   const now=useClock()
-  const reading=useProvider<{items:Appointment[];configured:boolean}>(manifest.providers[0],fields,manifest.refresh)
+  const reading=useProvider<{items:Appointment[];configured:boolean}>(manifest.providers[0],manifest.connection ? {...fields,kind:manifest.id} : fields,manifest.refresh)
   const events=reading.data?.items ?? []
   const upcoming=events.find(event=>new Date(event.start).getTime()>=now.getTime())
   const today=events.filter(event=>new Date(event.start).toDateString()===now.toDateString()
@@ -94,6 +94,7 @@ function Agenda({manifest,fields,detail}:Props) {
       : <Readout value={today.length?today.length+' today':manifest.name} label={today.length?today[0].title:message} warning={reading.warning} />)}
     {detail && <div className="calendar-agenda">
       {!list.length && <p>{message}</p>}
+      {manifest.connection && <button type="button" onClick={()=>void invoke('open_connections')}>Manage connection</button>}
       {list.slice(0,28).map((event,index)=><div key={event.start+event.title+index}>
         <strong>{event.title}</strong><span>{dayStyle.format(new Date(event.start))+' · '+(event.allDay?'All day':timeStyle.format(new Date(event.start)))}
           {event.location?' · '+event.location:''}</span>

@@ -1,6 +1,7 @@
 mod calendar;
 mod controls;
 mod gpu;
+pub mod integrations;
 mod media;
 mod spectrum;
 mod system;
@@ -33,6 +34,11 @@ enum Key {
     Weather(i32, i32),
     Air(i32, i32),
     Local(String, String),
+    Remote {
+        kind: String,
+        fields: String,
+        revision: u64,
+    },
 }
 
 fn timestamp() -> u64 {
@@ -96,13 +102,31 @@ impl Key {
         match self {
             Self::Weather(lat, lon) => Some(dir.join(format!("weather-{lat}-{lon}.json"))),
             Self::Air(lat, lon) => Some(dir.join(format!("air-{lat}-{lon}.json"))),
-            Self::System | Self::Local(..) => None,
+            Self::Remote { kind, fields, .. }
+                if matches!(
+                    kind.as_str(),
+                    "currency"
+                        | "crypto"
+                        | "crypto-chart"
+                        | "github-public"
+                        | "hacker-news"
+                        | "npm-downloads"
+                        | "pypi-downloads"
+                ) =>
+            {
+                use std::hash::{DefaultHasher, Hash, Hasher};
+                let mut hash = DefaultHasher::new();
+                fields.hash(&mut hash);
+                Some(dir.join(format!("public-{kind}-{:016x}.json", hash.finish())))
+            }
+            Self::System | Self::Local(..) | Self::Remote { .. } => None,
         }
     }
 
     fn ttl(&self) -> Duration {
         match self {
             Self::System => Duration::from_millis(2_500),
+            Self::Remote { kind, .. } => integrations::interval(kind),
             Self::Local(kind, _) if kind == "spectrum" => Duration::from_millis(240),
             Self::Local(kind, _) if kind == "media" => Duration::from_millis(1600),
             Self::Local(kind, _) => Duration::from_secs(match kind.as_str() {
@@ -161,7 +185,15 @@ impl Providers {
         })
     }
 
-    async fn query(&self, key: Key) -> ProviderValue {
+    pub fn client(&self) -> &reqwest::Client {
+        &self.client
+    }
+
+    async fn query(
+        &self,
+        key: Key,
+        connections: &crate::connections::Connections,
+    ) -> ProviderValue {
         let file = key.file(&self.dir);
         let entry = {
             let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
@@ -195,6 +227,10 @@ impl Providers {
 
         let ttl = key.ttl();
         let result = match key {
+            Key::Remote { kind, fields, .. } => match serde_json::from_str::<Fields>(&fields) {
+                Ok(fields) => integrations::read(&self.client, connections, &kind, &fields).await,
+                Err(_) => Err("Invalid widget settings."),
+            },
             Key::Air(lat, lon) => {
                 weather::air(
                     &self.client,
@@ -293,7 +329,41 @@ pub async fn widget_provider(
             warning: None,
         });
     }
-    Ok(state.query(Key::from_request(&provider, &fields)?).await)
+    let connections = app.state::<crate::connections::Connections>();
+    let key = if provider == "integration" {
+        let kind = fields
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or("Missing widget type.")?;
+        let kind = match kind {
+            "stripe-chart" => "stripe",
+            "shopify-chart" => "shopify",
+            "lemon-chart" => "lemon",
+            "polar-chart" => "polar",
+            "paddle-chart" => "paddle",
+            _ => kind,
+        };
+        integrations::source(kind).ok_or("Unknown integration.")?;
+        let serialized =
+            serde_json::to_string(&fields).map_err(|_| "Invalid integration settings.")?;
+        if serialized.len() > 4096 {
+            return Err("Integration settings exceed the size limit.".into());
+        }
+        let mut fields = fields.clone();
+        fields.remove("kind");
+        Key::Remote {
+            kind: kind.to_owned(),
+            fields: serde_json::to_string(&fields).map_err(|_| "Invalid integration settings.")?,
+            revision: if integrations::needs_credential(kind) {
+                connections.generation()
+            } else {
+                0
+            },
+        }
+    } else {
+        Key::from_request(&provider, &fields)?
+    };
+    Ok(state.query(key, &connections).await)
 }
 
 #[tauri::command]
@@ -392,4 +462,12 @@ pub async fn media_control(
         entry.lock().await.retry = None;
     }
     Ok(result)
+}
+
+pub fn open_authorization(address: &str) -> Result<(), &'static str> {
+    let url = integrations::browser_url(address)?;
+    if url.scheme() != "https" {
+        return Err("Authorization must use HTTPS.");
+    }
+    system::shell_open(std::ffi::OsStr::new(url.as_str()))
 }

@@ -53,6 +53,14 @@ KULABAR reads media sessions exposed to Windows by your player. The audio visual
 
 For the calendar widgets, enter the local path to an `.ics` file. Recurrences use RRULE and EXDATE. Clipboard history requires explicit opt-in in its widget settings and is cleared at app exit. It honors Windows clipboard exclusions and does not read the clipboard while disabled.
 
+### Connections
+
+Open **Settings → Connections** to save or remove a key and test a provider. For some services, select a widget and enter its project, site or account reference before testing. Use read-only access for analytics and revenue providers. Keys and OAuth tokens are kept in Windows Credential Manager. Public data can be cached on disk. Authenticated widget readings are cached in memory.
+
+Google supports a desktop OAuth client. Enable the Calendar and Analytics Data APIs for the services you use. Google refresh tokens for an external OAuth app in Testing can expire after seven days. For Gmail unread counts, use your Gmail address and an app password. For Microsoft, register a public desktop application with the redirect `http://localhost/oauth` and delegated read access for mail, calendar and To Do. Both browser sign-in flows use PKCE and a local loopback callback.
+
+Stock prices show the latest available daily close. Revenue widgets compare two 30-day windows in the selected currency. If a service returns more orders than the widget reads per refresh, the widget labels its total as partial.
+
 ## Phases
 
 - [x] 1 — project setup
@@ -63,7 +71,7 @@ For the calendar widgets, enter the local path to an `.ics` file. Recurrences us
 - [x] 4b — clocks and weather
 - [x] 4c — system and file widgets
 - [x] 4d — media and productivity
-- [ ] 4e — connections
+- [x] 4e — connections
 - [ ] 4f — AI widgets and catalog completion
 - [ ] 5 — customization
 - [ ] 6 — startup

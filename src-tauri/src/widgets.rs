@@ -146,6 +146,15 @@ fn create(id: &str, key: u32) -> Result<Widget, String> {
     })
 }
 
+pub fn integration_fields(id: &str, reference: &str) -> Result<Fields, String> {
+    let manifest = manifest(id)?;
+    let mut settings = Fields::new();
+    if !reference.trim().is_empty() && manifest.fields.contains_key("reference") {
+        settings.insert("reference".into(), Value::String(reference.trim().into()));
+    }
+    Ok(normalized(manifest, &settings))
+}
+
 pub fn write_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
     fs::create_dir_all(
         path.parent()

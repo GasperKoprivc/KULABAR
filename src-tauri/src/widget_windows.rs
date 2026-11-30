@@ -140,3 +140,11 @@ pub fn drop_gallery_widget(
     state.change(&app, WidgetChange::Add { id, before: None })?;
     Ok(true)
 }
+
+#[tauri::command]
+pub async fn open_connections(app: AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || crate::settings(&app, true))
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}

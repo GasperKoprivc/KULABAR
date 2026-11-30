@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { listen as listenEvent } from '@tauri-apps/api/event'
 import type { Fields } from './registry'
 
 export interface Reading<T> { data: T | null; updated: number | null; warning: string | null }
@@ -13,6 +14,21 @@ interface Subscription {
 const cache = new Map<string, Subscription>()
 const empty: Reading<never> = { data: null, updated: null, warning: null }
 const noSubscription = () => () => {}
+
+const connectionListeners = new Set<Callback>()
+let connectionRevision = 0
+let connectionEvents: ReturnType<typeof listenEvent<number>> | undefined
+function subscribeConnections(listener: Callback) {
+  connectionListeners.add(listener)
+  if (!connectionEvents) {
+    connectionEvents = listenEvent<number>('connections-changed', event => {
+      connectionRevision = event.payload
+      connectionListeners.forEach(callback => callback())
+    })
+    void connectionEvents.catch(() => {})
+  }
+  return () => { connectionListeners.delete(listener) }
+}
 
 function subscribe(id: string, refresh: number, listener: Callback) {
   let subscription = cache.get(id)
@@ -56,7 +72,8 @@ export function useProvider<T>(provider: string | undefined, fields: Fields, ref
   const params = provider === 'weather' || provider === 'air-quality'
     ? { latitude: fields.latitude, longitude: fields.longitude }
     : provider === 'system' ? {} : fields
-  const key = provider && refresh > 0 ? JSON.stringify([provider, params]) : ''
+  const connection = useSyncExternalStore(provider === 'integration' ? subscribeConnections : noSubscription, () => connectionRevision, () => 0)
+  const key = provider && refresh > 0 ? JSON.stringify([provider, params, provider === 'integration' ? connection : 0]) : ''
   const listen = useCallback((listener: Callback) => key ? subscribe(key, refresh, listener) : noSubscription(), [key, refresh])
   const snapshot = useCallback(() => (cache.get(key)?.reading ?? empty) as Reading<T>, [key])
   return useSyncExternalStore(listen, snapshot, () => empty)
