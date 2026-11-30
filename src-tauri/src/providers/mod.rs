@@ -1,5 +1,5 @@
 mod calendar;
-mod controls;
+pub(crate) mod controls;
 mod gpu;
 pub mod integrations;
 mod media;

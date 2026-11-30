@@ -1,3 +1,4 @@
+use crate::appearance::{Alignment, Appearance, Edge};
 use crate::taskbar_recovery::{appbar_data, enable_autohide, shell_message};
 use std::{cell::Cell, io};
 use windows::{
@@ -10,7 +11,7 @@ use windows::{
         UI::{
             HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
             Shell::{
-                ABE_BOTTOM, ABM_ACTIVATE, ABM_NEW, ABM_QUERYPOS, ABM_REMOVE, ABM_SETPOS,
+                ABE_BOTTOM, ABE_TOP, ABM_ACTIVATE, ABM_NEW, ABM_QUERYPOS, ABM_REMOVE, ABM_SETPOS,
                 ABN_POSCHANGED, DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass,
             },
             WindowsAndMessaging::{
@@ -26,9 +27,27 @@ use windows::{
 const CALLBACK: u32 = WM_APP + 1;
 const LAYOUT: u32 = WM_APP + 2;
 const SUBCLASS_ID: usize = 1;
-const HEIGHT: i32 = 56;
-const MARGIN: i32 = 8;
-const CORNER_RADIUS: i32 = 20;
+
+#[derive(Clone, Copy, PartialEq)]
+struct Geometry {
+    height: i32,
+    margin: i32,
+    radius: i32,
+    edge: Edge,
+    alignment: Alignment,
+}
+
+impl From<Appearance> for Geometry {
+    fn from(appearance: Appearance) -> Self {
+        Self {
+            height: appearance.height.into(),
+            margin: appearance.margin.into(),
+            radius: appearance.glass.radius.into(),
+            edge: appearance.edge,
+            alignment: appearance.alignment,
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 struct BarState {
@@ -36,15 +55,17 @@ struct BarState {
     registered: bool,
     reserved: Option<RECT>,
     width: i32,
+    geometry: Geometry,
 }
 
 thread_local! {
-    static BAR: Cell<BarState> = const { Cell::new(BarState {
+    static BAR: Cell<BarState> = Cell::new(BarState {
         explorer_message: 0, registered: false, reserved: None, width: 320,
-    }) };
+        geometry: Appearance::default().into(),
+    });
 }
 
-pub fn attach(hwnd: HWND) -> io::Result<()> {
+pub fn attach(hwnd: HWND, appearance: Appearance) -> io::Result<()> {
     let explorer_message = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
     if explorer_message == 0
         || !unsafe { SetWindowSubclass(hwnd, Some(window_proc), SUBCLASS_ID, 0) }.as_bool()
@@ -54,6 +75,7 @@ pub fn attach(hwnd: HWND) -> io::Result<()> {
     BAR.with(|bar| {
         bar.set(BarState {
             explorer_message,
+            geometry: appearance.into(),
             ..bar.get()
         })
     });
@@ -73,6 +95,25 @@ pub fn resize(hwnd: HWND, width: i32) {
     if changed {
         position(hwnd);
     }
+}
+
+pub fn configure(hwnd: HWND, appearance: Appearance) -> bool {
+    let geometry = Geometry::from(appearance);
+    let previous = BAR.with(Cell::get).geometry;
+    if previous == geometry {
+        return false;
+    }
+    if previous.edge != geometry.edge {
+        unregister(hwnd);
+    }
+    BAR.with(|bar| {
+        bar.set(BarState {
+            geometry,
+            ..bar.get()
+        })
+    });
+    position(hwnd);
+    true
 }
 
 fn unregister(hwnd: HWND) {
@@ -104,23 +145,32 @@ fn position(hwnd: HWND) {
     let _ = unsafe { GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi, &mut dpi_y) };
     let px = |dip: i32| (dip * dpi as i32 + 48) / 96;
     let screen = info.rcMonitor;
-    let height = px(HEIGHT);
-    let margin = px(MARGIN);
-
-    let mut data = appbar_data(hwnd);
     let mut state = BAR.with(Cell::get);
+    let height = px(state.geometry.height);
+    let margin = px(state.geometry.margin);
+    let at_top = state.geometry.edge == Edge::Top;
+    let mut data = appbar_data(hwnd);
     if !state.registered {
         data.uCallbackMessage = CALLBACK;
         state.registered = shell_message(ABM_NEW, &mut data) != 0;
         BAR.with(|bar| bar.set(state));
     }
 
-    let mut bottom = info.rcWork.bottom;
+    let mut edge = if at_top {
+        info.rcWork.top
+    } else {
+        info.rcWork.bottom
+    };
+    let mut horizontal = info.rcWork;
     if state.registered {
-        data.uEdge = ABE_BOTTOM;
+        data.uEdge = if at_top { ABE_TOP } else { ABE_BOTTOM };
         data.rc = screen;
         shell_message(ABM_QUERYPOS, &mut data);
-        data.rc.top = data.rc.bottom - height - margin;
+        if at_top {
+            data.rc.bottom = data.rc.top + height + margin;
+        } else {
+            data.rc.top = data.rc.bottom - height - margin;
+        }
         if state.reserved != Some(data.rc) {
             if shell_message(ABM_SETPOS, &mut data) != 0 {
                 state.reserved = Some(data.rc);
@@ -128,15 +178,28 @@ fn position(hwnd: HWND) {
             }
         }
         if let Some(reserved) = state.reserved {
-            bottom = reserved.bottom;
+            edge = if at_top {
+                reserved.top
+            } else {
+                reserved.bottom
+            };
+            horizontal = reserved;
         }
     }
 
     let width = px(state.width)
-        .min(screen.right - screen.left - 2 * margin)
+        .min(horizontal.right - horizontal.left - 2 * margin)
         .max(1);
-    let left = screen.left + (screen.right - screen.left - width) / 2;
-    let top = bottom - margin - height;
+    let left = match state.geometry.alignment {
+        Alignment::Left => horizontal.left + margin,
+        Alignment::Center => horizontal.left + (horizontal.right - horizontal.left - width) / 2,
+        Alignment::Right => horizontal.right - margin - width,
+    };
+    let top = if at_top {
+        edge + margin
+    } else {
+        edge - margin - height
+    };
     let mut current = RECT::default();
     let _ = unsafe { GetWindowRect(hwnd, &mut current) };
     let target = RECT {
@@ -158,7 +221,7 @@ fn position(hwnd: HWND) {
             )
         };
     }
-    let diameter = px(2 * CORNER_RADIUS);
+    let diameter = px(2 * state.geometry.radius).min(height).min(width);
     let region = unsafe { CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter) };
     if !region.is_invalid() && unsafe { SetWindowRgn(hwnd, Some(region), true) } == 0 {
         let _ = unsafe { DeleteObject(region.into()) };

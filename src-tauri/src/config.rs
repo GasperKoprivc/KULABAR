@@ -1,8 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::{
-    env,
-    fs::{self, File},
-    io,
+    env, fs,
     os::windows::ffi::OsStrExt,
     path::{Path, PathBuf},
 };
@@ -20,8 +18,8 @@ use windows::{
 
 const VERSION: u32 = 1;
 
-#[derive(Deserialize, Serialize)]
-#[serde(default, rename_all = "camelCase")]
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub struct Config {
     pub version: u32,
     pub pins: Vec<PathBuf>,
@@ -76,25 +74,30 @@ impl Config {
         serde_json::from_slice::<Self>(&bytes)
             .ok()
             .filter(|config| config.version == VERSION)
+            .map(|mut config| {
+                config.pins.retain(|path| pin_extension(path).is_some());
+                config.pins.truncate(1024);
+                config
+            })
             .unwrap_or_default()
     }
 
-    pub fn save(file: &Path, pins: &[Pin], import_answered: bool) -> io::Result<()> {
-        let config = Self {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.version != VERSION
+            || self.pins.len() > 1024
+            || self.pins.iter().any(|path| pin_extension(path).is_none())
+        {
+            return Err("Invalid pinned apps configuration.".into());
+        }
+        Ok(())
+    }
+
+    pub fn with_pins(pins: &[Pin], import_answered: bool) -> Self {
+        Self {
             version: VERSION,
             pins: pins.iter().map(|pin| pin.path.clone()).collect(),
             import_answered,
-        };
-        let dir = file
-            .parent()
-            .ok_or_else(|| io::Error::other("missing config directory"))?;
-        fs::create_dir_all(dir)?;
-        let temp = file.with_extension("tmp");
-        let mut output = File::create(&temp)?;
-        serde_json::to_writer_pretty(&mut output, &config)?;
-        output.sync_all()?;
-        drop(output);
-        fs::rename(temp, file)
+        }
     }
 }
 

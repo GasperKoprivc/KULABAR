@@ -26,18 +26,26 @@ The dock uses acrylic in this phase. Per-monitor DPI changes and Explorer's `Tas
 
 ## Apps on the dock
 
-- **+** opens the file picker for Windows executables and shortcuts. You can also drag `.exe` or `.lnk` files onto the dock.
+- Use **Pin an app** in the dock's right-click menu or **Add apps** in Settings. You can also drag `.exe` or `.lnk` files onto the dock.
 - On first run, KULABAR offers to import Windows taskbar shortcuts when it finds any. File Explorer is pinned by default.
 - Click an icon to launch, focus, restore, or minimize its window. Middle-click asks Windows to launch it again. Some apps decide to reuse an existing instance.
 - A dot marks a running app. A longer mark shows the focused app, and a count shows how many windows share that icon. Use the right-click menu to select or close a window, or to pin or unpin an app.
 - Drag pinned icons within their group to change their saved order. Unpinned running groups can be reordered for the current session.
-- Pins and their order are saved in `%APPDATA%\com.gasperkoprivc.kulabar\settings.json`. Cached icons are stored separately.
+- Pins and their order are saved in the dock profile. Cached icons are stored separately.
 
 ## Widgets
 
-Open the gallery with the grid button. Search by name or category, then click a preview or drag it on to the dock. Use the pencil to edit the dock. While editing, the minus removes the widget and the grip reorders it. Focus the grip and use Left or Right to reorder from the keyboard. The gear opens the selected widget's settings and sizes.
+Open the gallery with the grid button. Search by name or category, then click a preview or drag it on to the dock. Open **Edit dock** from the dock's right-click menu or **Edit on the dock** from Settings. While editing, the minus removes the widget and the grip reorders it. Focus the grip and use Left or Right to reorder from the keyboard. The gear opens the selected widget's settings and sizes.
 
-The layout and per-widget settings are saved in `widgets.json` alongside the pinned-app configuration. Widgets that offer a detail view open above the dock.
+The layout and per-widget settings are saved alongside the pinned-app configuration. Widget detail views open towards the center of the screen.
+
+## Customize the dock
+
+- Open **Settings** from the dock's right-click menu or chevron. Starting KULABAR again opens the same settings window.
+- **Appearance** controls the dock's position, alignment, margin, height, icon size, radius, opacity, accent, and theme. Changes apply to the dock as you adjust them.
+- **Glass** provides four material presets, individual controls, and a live sample over a test backdrop. The performance readout reports the preview refresh rate and KULABAR's native-process CPU usage. The desktop uses Lite acrylic. High and Balanced are available in the sample and require the Phase 2b capture renderer on the desktop.
+- **Dock layout** opens the gallery and lets you reorder by dragging or using the arrow keys on a row's grip. Resize, configure, or remove widgets there.
+- **Backup & reset** exports or imports a versioned JSON profile and can restore default appearance, layout, and pins. Profiles are written atomically to `%APPDATA%\com.gasperkoprivc.kulabar\profile.json`. Older `settings.json` and `widgets.json` are read on first use. Account secrets stay in Windows Credential Manager. Backup files omit URLs carrying credentials, query strings or fragments, along with timer and screen-time history.
 
 ### Clock and weather widgets
 
@@ -79,7 +87,7 @@ Codex App Server access is opt-in per widget. The other subscription usage meter
 - [x] 4d — media and productivity
 - [x] 4e — connections
 - [x] 4f — AI widgets and catalog completion
-- [ ] 5 — customization
+- [x] 5 — customization with Lite acrylic and Glass quality previews
 - [ ] 6 — startup
 - [ ] 7 — release
 

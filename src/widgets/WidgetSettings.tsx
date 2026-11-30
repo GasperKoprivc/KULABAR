@@ -11,8 +11,7 @@ export function WidgetSettings({ widget, manifest, change, close }: {
   const [size, setSize] = useState(widget.size)
   async function save(event: FormEvent) {
     event.preventDefault()
-    if (size !== widget.size && !await change({ type: 'resize', key: widget.key, size })) return
-    if (await change({ type: 'configure', key: widget.key, fields: draft })) close()
+    if (await change({ type: 'configure', key: widget.key, fields: draft, size })) close()
   }
   return <form className="widget-settings-form" onSubmit={event => void save(event)}>
     <h2>{manifest.name}</h2>

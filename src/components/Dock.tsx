@@ -34,12 +34,12 @@ export function Dock() {
     const list = icons.current
     const actions = controls.current
     if (!element || !list || !actions) return
-    const style = getComputedStyle(element)
-    const frame = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight)
-      + Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
-    const gap = Number.parseFloat(style.columnGap)
     let proposed = 0
     const observer = new ResizeObserver(() => {
+      const style = getComputedStyle(element)
+      const frame = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight)
+        + Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
+      const gap = Number.parseFloat(style.columnGap)
       const listWidth = list.getBoundingClientRect().width
       const width = Math.ceil(frame + actions.getBoundingClientRect().width + (listWidth ? gap + listWidth : 0))
       if (width !== proposed) {
@@ -49,6 +49,7 @@ export function Dock() {
     })
     observer.observe(list)
     observer.observe(actions)
+    observer.observe(element)
     return () => observer.disconnect()
   }, [setError])
 
@@ -141,6 +142,7 @@ export function Dock() {
         }}
         onContextMenu={event => {
           event.preventDefault()
+          event.stopPropagation()
           if (event.button !== 2) openMenu(event, app)
         }}
         onPointerDown={event => startDrag(event, app.id)}
@@ -231,19 +233,19 @@ export function Dock() {
   }
 
   return (
-    <main className="dock" ref={dock} data-file-over={fileOver} data-editing={layout.editing} aria-label="KULABAR">
+    <main className="dock" ref={dock} data-file-over={fileOver} data-editing={layout.editing} aria-label="KULABAR"
+      onContextMenu={event => { event.preventDefault(); run('bar_menu') }}>
       <div className="app-scroll" hidden={layout.items.length === 0}
         onWheel={event => { event.currentTarget.scrollLeft += event.deltaY }}>
         <div className="dock-widgets" ref={icons}>{layout.items.map(renderWidget)}</div>
       </div>
       <div className="bar-controls" ref={controls}>
-        <button className="add-app" type="button" onClick={() => run('pick_apps')} title="Pin an app" aria-label="Pin an app">+</button>
+        {layout.editing && <button className="add-app" type="button" onClick={() => run('pick_apps')} title="Pin an app" aria-label="Pin an app">+</button>}
         {error && <button className="bar-error" type="button" title={error} onClick={() => { setError(''); setLayoutError('') }} role="status">{error}</button>}
         <button className="add-app" type="button" aria-label="Widget gallery" title="Widget gallery"
           onClick={() => run('open_gallery')}>▦</button>
-        <button className="add-app" type="button" aria-label={layout.editing ? 'Finish editing' : 'Edit widgets'}
-          title={layout.editing ? 'Finish editing' : 'Edit widgets'}
-          onClick={() => void change({ type: 'edit', editing: !layout.editing })}>{layout.editing ? '✓' : '✎'}</button>
+        {layout.editing && <button className="add-app" type="button" aria-label="Finish editing"
+          title="Finish editing" onClick={() => void change({ type: 'edit', editing: false })}>✓</button>}
         <button className="chevron" type="button" title="Settings" aria-label="Open KULABAR settings"
           onClick={() => run('open_settings')}>
           <span aria-hidden="true" />
