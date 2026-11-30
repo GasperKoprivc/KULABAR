@@ -1,4 +1,6 @@
 import { useProvider } from './useProvider'
+import { ProductivityWidget } from './ProductivityWidget'
+import { MediaWidget } from './MediaWidget'
 import { SystemWidget } from './SystemWidget'
 import { ClockWidget } from './ClockWidget'
 import { WeatherWidget } from './WeatherWidget'
@@ -38,11 +40,13 @@ function Stats({ manifest, fields, detail }: { manifest: Manifest; fields: Field
   </div>
 }
 
-export function WidgetContent({ manifest, fields, detail = false }: {
-  manifest: Manifest; fields: Fields; detail?: boolean
+export function WidgetContent({ manifest, fields, detail = false, widgetKey, interactive = false }: {
+  manifest: Manifest; fields: Fields; detail?: boolean; widgetKey?: number; interactive?: boolean
 }) {
   switch (manifest.view) {
     case 'clock': return <ClockWidget manifest={manifest} fields={fields} detail={detail} />
+    case 'productivity': return <ProductivityWidget manifest={manifest} fields={fields} detail={detail} widgetKey={widgetKey} />
+    case 'media': return <MediaWidget manifest={manifest} fields={fields} detail={detail} interactive={interactive} />
     case 'system': return <SystemWidget manifest={manifest} fields={fields} detail={detail} />
     case 'rings': return <Stats manifest={manifest} fields={fields} detail={detail} />
     case 'weather': return <WeatherWidget manifest={manifest} fields={fields} detail={detail} />

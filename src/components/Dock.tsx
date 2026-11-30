@@ -180,7 +180,7 @@ export function Dock() {
     const apps = manifest.view === 'apps'
       ? snapshot.entries.filter(app => app.pinned === (widget.id === 'pinned-apps')) : undefined
     if (apps && !apps.length && !layout.editing) return null
-    const block = <Glass variant="tile"><WidgetContent manifest={manifest} fields={widget.fields} /></Glass>
+    const block = <Glass variant="tile"><WidgetContent manifest={manifest} fields={widget.fields} widgetKey={widget.key} interactive={!manifest.flyout && !layout.editing} /></Glass>
     return (
       <div className="dock-widget" key={widget.key} data-size={widget.size} data-widget-key={widget.key}
         data-app-group={Boolean(apps)} data-moving={movingWidget === widget.key}

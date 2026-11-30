@@ -22,7 +22,7 @@ export function Flyout({ selected }: { selected: number }) {
         <h1>{manifest?.name ?? 'Widget'}</h1>
         <button type="button" aria-label="Close widget" onClick={() => void invoke('hide_widget_flyout')}>×</button>
       </header>
-      {manifest && widget ? <WidgetContent manifest={manifest} fields={widget.fields} detail />
+      {manifest && widget ? <WidgetContent manifest={manifest} fields={widget.fields} widgetKey={widget.key} detail />
         : <p>{layout.revision < 0 ? 'Loading…' : 'This widget was removed.'}</p>}
     </Glass>
   </main>

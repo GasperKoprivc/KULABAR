@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
 };
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 pub type Fields = Map<String, Value>;
 
@@ -216,7 +216,41 @@ impl WidgetLayout {
             .ok_or_else(|| "This widget was removed.".into())
     }
 
+    pub fn sync_services(&self, app: &AppHandle) {
+        let Ok(data) = self.data.lock() else { return };
+        let tracking = data
+            .layout
+            .items
+            .iter()
+            .any(|item| item.id == "screen-time");
+        let clipboard = data
+            .layout
+            .items
+            .iter()
+            .filter(|item| {
+                item.id == "clipboard-history"
+                    && item.fields.get("enabled").and_then(Value::as_bool) == Some(true)
+            })
+            .map(|item| {
+                item.fields
+                    .get("limit")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(12.0) as usize
+            })
+            .max()
+            .unwrap_or(0);
+        drop(data);
+        crate::clipboard::set_limit(clipboard);
+        if let Some(state) = app.try_state::<crate::productivity::Productivity>() {
+            state.enable_screen_time(tracking);
+        }
+    }
+
     pub fn change(&self, app: &AppHandle, change: WidgetChange) -> Result<LayoutSnapshot, String> {
+        let removed = match &change {
+            WidgetChange::Remove { key } => Some(*key),
+            _ => None,
+        };
         let snapshot = {
             let mut data = self.data.lock().map_err(|_| "Layout is unavailable.")?;
             if let WidgetChange::Edit { editing } = change {
@@ -231,6 +265,13 @@ impl WidgetLayout {
             data.revision += 1;
             data.snapshot()
         };
+        if let (Some(key), Some(state)) = (
+            removed,
+            app.try_state::<crate::productivity::Productivity>(),
+        ) {
+            state.remove(key);
+        }
+        self.sync_services(app);
         let _ = app.emit("widgets-changed", &snapshot);
         Ok(snapshot)
     }

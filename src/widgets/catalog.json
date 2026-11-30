@@ -1487,5 +1487,505 @@
     "fields": {},
     "summary": "Search Windows Start menu shortcuts.",
     "tier": "T1"
+  },
+  {
+    "id": "calendar-seven",
+    "name": "Calendar 7 days",
+    "category": "Productivity",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "calendar"
+    ],
+    "view": "productivity",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {
+      "path": {
+        "label": "Local .ics file path",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "summary": "A seven-day calendar strip.",
+    "tier": "T1"
+  },
+  {
+    "id": "next-event",
+    "name": "Next event",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "calendar"
+    ],
+    "view": "productivity",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {
+      "path": {
+        "label": "Local .ics file path",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "summary": "Upcoming event and time remaining.",
+    "tier": "T1"
+  },
+  {
+    "id": "today-agenda",
+    "name": "Today’s agenda",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "calendar"
+    ],
+    "view": "productivity",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {
+      "path": {
+        "label": "Local .ics file path",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "summary": "Today’s events from your ICS calendar.",
+    "tier": "T1"
+  },
+  {
+    "id": "pomodoro",
+    "name": "Focus & Pomodoro",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "timer-state"
+    ],
+    "view": "productivity",
+    "refresh": 1000,
+    "flyout": true,
+    "fields": {
+      "focusMinutes": {
+        "label": "Focus minutes",
+        "kind": "number",
+        "initial": 25,
+        "min": 1,
+        "max": 180
+      },
+      "breakMinutes": {
+        "label": "Break minutes",
+        "kind": "number",
+        "initial": 5,
+        "min": 1,
+        "max": 60
+      },
+      "cycles": {
+        "label": "Focus cycles",
+        "kind": "number",
+        "initial": 4,
+        "min": 1,
+        "max": 12
+      }
+    },
+    "summary": "Timed focus and break cycles.",
+    "tier": "T1"
+  },
+  {
+    "id": "timer",
+    "name": "Timer",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "timer-state"
+    ],
+    "view": "productivity",
+    "refresh": 1000,
+    "flyout": true,
+    "fields": {
+      "seconds": {
+        "label": "Countdown in seconds",
+        "kind": "number",
+        "initial": 60,
+        "min": 1,
+        "max": 86400
+      }
+    },
+    "summary": "A countdown that continues through restarts.",
+    "tier": "T1"
+  },
+  {
+    "id": "stopwatch",
+    "name": "Stopwatch",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "timer-state"
+    ],
+    "view": "productivity",
+    "refresh": 1000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Elapsed time with optional lap times.",
+    "tier": "T1"
+  },
+  {
+    "id": "screen-time",
+    "name": "Screen time",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "screen-time"
+    ],
+    "view": "productivity",
+    "refresh": 5000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Today’s foreground time per app stored locally.",
+    "tier": "T1"
+  },
+  {
+    "id": "todo",
+    "name": "To-do",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "tasks": {
+        "label": "Tasks, one per line",
+        "kind": "textarea",
+        "initial": ""
+      }
+    },
+    "summary": "A local checklist.",
+    "tier": "T1"
+  },
+  {
+    "id": "quick-notes",
+    "name": "Quick notes",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "text": {
+        "label": "Note",
+        "kind": "textarea",
+        "initial": ""
+      }
+    },
+    "summary": "Notes saved on this device.",
+    "tier": "T1"
+  },
+  {
+    "id": "countdown",
+    "name": "Countdown",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "target": {
+        "label": "Date or time (YYYY-MM-DD or YYYY-MM-DDTHH:mm)",
+        "kind": "text",
+        "initial": ""
+      },
+      "name": {
+        "label": "Label",
+        "kind": "text",
+        "initial": "Countdown"
+      }
+    },
+    "summary": "Time remaining until a date and time.",
+    "tier": "T1"
+  },
+  {
+    "id": "habit-streak",
+    "name": "Habit streak",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "name": {
+        "label": "Habit name",
+        "kind": "text",
+        "initial": "Habit"
+      },
+      "days": {
+        "label": "Completed dates, one per line",
+        "kind": "textarea",
+        "initial": ""
+      }
+    },
+    "summary": "Daily check-ins and consecutive days.",
+    "tier": "T1"
+  },
+  {
+    "id": "clipboard-history",
+    "name": "Clipboard history",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clipboard"
+    ],
+    "view": "productivity",
+    "refresh": 1000,
+    "flyout": true,
+    "fields": {
+      "enabled": {
+        "label": "Enable clipboard history",
+        "kind": "boolean",
+        "initial": false
+      },
+      "limit": {
+        "label": "Maximum entries",
+        "kind": "number",
+        "initial": 12,
+        "min": 1,
+        "max": 30
+      }
+    },
+    "summary": "Opt-in in-memory history. Password-manager exclusions are honored.",
+    "tier": "T1"
+  },
+  {
+    "id": "calculator",
+    "name": "Calculator",
+    "category": "Productivity",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {},
+    "summary": "Evaluate arithmetic and parentheses.",
+    "tier": "T1"
+  },
+  {
+    "id": "unit-converter",
+    "name": "Unit converter",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "productivity",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "amount": {
+        "label": "Amount",
+        "kind": "number",
+        "initial": 20,
+        "min": -1000000000,
+        "max": 1000000000
+      },
+      "from": {
+        "label": "From",
+        "kind": "select",
+        "initial": "°C",
+        "options": [
+          "°C",
+          "°F",
+          "K",
+          "cm",
+          "m",
+          "km",
+          "in",
+          "ft",
+          "mi",
+          "g",
+          "kg",
+          "oz",
+          "lb",
+          "mL",
+          "L",
+          "US gal"
+        ]
+      },
+      "to": {
+        "label": "To",
+        "kind": "select",
+        "initial": "°F",
+        "options": [
+          "°C",
+          "°F",
+          "K",
+          "cm",
+          "m",
+          "km",
+          "in",
+          "ft",
+          "mi",
+          "g",
+          "kg",
+          "oz",
+          "lb",
+          "mL",
+          "L",
+          "US gal"
+        ]
+      }
+    },
+    "summary": "Convert common measurements.",
+    "tier": "T1"
+  },
+  {
+    "id": "now-playing",
+    "name": "Now playing",
+    "category": "Media & Audio",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "media"
+    ],
+    "view": "media",
+    "refresh": 1600,
+    "flyout": true,
+    "fields": {},
+    "summary": "Current Windows media title, artist and artwork.",
+    "tier": "T1"
+  },
+  {
+    "id": "now-playing-bar",
+    "name": "Now playing bar",
+    "category": "Media & Audio",
+    "sizes": [
+      4
+    ],
+    "providers": [
+      "media"
+    ],
+    "view": "media",
+    "refresh": 1600,
+    "flyout": false,
+    "fields": {},
+    "summary": "Track information, progress and transport controls.",
+    "tier": "T1"
+  },
+  {
+    "id": "audio-output",
+    "name": "Audio output",
+    "category": "Media & Audio",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "audio"
+    ],
+    "view": "system",
+    "refresh": 3000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Current audio output and volume controls.",
+    "tier": "T1"
+  },
+  {
+    "id": "audio-visualizer",
+    "name": "Audio visualizer",
+    "category": "Media & Audio",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "spectrum"
+    ],
+    "view": "media",
+    "refresh": 260,
+    "flyout": true,
+    "fields": {},
+    "summary": "Live frequency bands for the current audio output.",
+    "tier": "T1"
+  },
+  {
+    "id": "media-controls",
+    "name": "Media controls",
+    "category": "Media & Audio",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "media"
+    ],
+    "view": "media",
+    "refresh": 1600,
+    "flyout": false,
+    "fields": {},
+    "summary": "Compact previous, play / pause and next controls.",
+    "tier": "T1"
   }
 ]
