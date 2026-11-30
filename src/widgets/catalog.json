@@ -1,0 +1,127 @@
+[
+  {
+    "id": "pinned-apps",
+    "name": "Pinned apps",
+    "category": "Apps & Files",
+    "sizes": [
+      4
+    ],
+    "providers": [
+      "apps"
+    ],
+    "view": "apps",
+    "refresh": 0,
+    "flyout": false,
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "running-apps",
+    "name": "Running apps",
+    "category": "Apps & Files",
+    "sizes": [
+      4
+    ],
+    "providers": [
+      "apps"
+    ],
+    "view": "apps",
+    "refresh": 0,
+    "flyout": false,
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "clock",
+    "name": "Digital clock",
+    "category": "Clocks",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "system-stats",
+    "name": "System stats",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "system"
+    ],
+    "view": "rings",
+    "refresh": 2500,
+    "flyout": true,
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "weather-status",
+    "name": "Weather status",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      }
+    },
+    "tier": "T1"
+  }
+]

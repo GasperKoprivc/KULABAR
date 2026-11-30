@@ -4,7 +4,7 @@
   "description": "enables the default permissions",
   "windows": [
     "main",
-    "settings"
+    "settings", "gallery", "widget-flyout"
   ],
   "permissions": [
     "core:default"
