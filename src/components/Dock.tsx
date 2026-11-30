@@ -187,9 +187,13 @@ export function Dock() {
         data-target={targetWidget === widget.key && targetWidget !== movingWidget}>
         {apps ? apps.length ? <div className="app-group" role="group" aria-label={manifest.name} inert={layout.editing}>{apps.map(appButton)}</div>
           : <div className="dock-empty-apps">{manifest.name}</div>
-          : manifest.flyout && !layout.editing ? (
+          : (manifest.flyout || widget.id === 'show-desktop') && !layout.editing ? (
             <button className="dock-widget-hit" type="button" title={manifest.name} aria-label={`Open ${manifest.name}`}
               onClick={event => {
+                if (widget.id === 'show-desktop') {
+                  run('widget_system_action', { action: 'desktop' })
+                  return
+                }
                 const box = event.currentTarget.getBoundingClientRect()
                 run('open_widget_flyout', { key: widget.key, anchor: Math.round(box.left + box.width / 2) })
               }}>{block}</button>

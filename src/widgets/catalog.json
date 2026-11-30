@@ -932,5 +932,560 @@
     "summary": "Approximate lunar phase and illumination.",
     "fields": {},
     "tier": "T1"
+  },
+  {
+    "id": "cpu",
+    "name": "CPU usage",
+    "category": "System",
+    "sizes": [
+      1,
+      2,
+      3
+    ],
+    "providers": [
+      "system"
+    ],
+    "view": "system",
+    "refresh": 2500,
+    "flyout": true,
+    "fields": {},
+    "summary": "Current total CPU utilization.",
+    "tier": "T1"
+  },
+  {
+    "id": "ram",
+    "name": "RAM usage",
+    "category": "System",
+    "sizes": [
+      1,
+      2,
+      3
+    ],
+    "providers": [
+      "system"
+    ],
+    "view": "system",
+    "refresh": 2500,
+    "flyout": true,
+    "fields": {},
+    "summary": "Current memory utilization.",
+    "tier": "T1"
+  },
+  {
+    "id": "gpu",
+    "name": "GPU usage",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "gpu"
+    ],
+    "view": "system",
+    "refresh": 6000,
+    "flyout": true,
+    "fields": {},
+    "summary": "GPU activity, memory and temperature.",
+    "tier": "T1"
+  },
+  {
+    "id": "disk-usage",
+    "name": "Disk usage",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "disks"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Used and available storage on mounted volumes.",
+    "tier": "T1"
+  },
+  {
+    "id": "temperature",
+    "name": "Temperature",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "temperature"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "CPU and GPU temperatures when a sensor is available.",
+    "tier": "T3"
+  },
+  {
+    "id": "network-speed",
+    "name": "Network speed",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "network"
+    ],
+    "view": "system",
+    "refresh": 3000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Download and upload speed with recent history.",
+    "tier": "T1"
+  },
+  {
+    "id": "ping",
+    "name": "Ping",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "ping"
+    ],
+    "view": "system",
+    "refresh": 15000,
+    "flyout": true,
+    "fields": {
+      "target": {
+        "kind": "text",
+        "label": "Host and port",
+        "initial": "1.1.1.1:443"
+      }
+    },
+    "summary": "TCP connection latency to a host and port.",
+    "tier": "T1"
+  },
+  {
+    "id": "battery-percent",
+    "name": "Battery percent",
+    "category": "System",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "battery"
+    ],
+    "view": "system",
+    "refresh": 15000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Battery percentage and charging state.",
+    "tier": "T1"
+  },
+  {
+    "id": "battery-ring",
+    "name": "Battery ring",
+    "category": "System",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "battery"
+    ],
+    "view": "system",
+    "refresh": 15000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Battery status in a circular gauge.",
+    "tier": "T1"
+  },
+  {
+    "id": "battery-time",
+    "name": "Battery time left",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "battery"
+    ],
+    "view": "system",
+    "refresh": 15000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Windows battery life estimate when available.",
+    "tier": "T1"
+  },
+  {
+    "id": "keyboard-layout",
+    "name": "Keyboard layout",
+    "category": "System",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "language"
+    ],
+    "view": "system",
+    "refresh": 3000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Language of the active window’s keyboard layout.",
+    "tier": "T1"
+  },
+  {
+    "id": "quick-toggles",
+    "name": "Quick toggles",
+    "category": "System",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "radios"
+    ],
+    "view": "system",
+    "refresh": 6000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Wi-Fi, Bluetooth, airplane mode and mobile hotspot.",
+    "tier": "T1"
+  },
+  {
+    "id": "brightness",
+    "name": "Brightness",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "brightness"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Adjust the brightness of a compatible display.",
+    "tier": "T1"
+  },
+  {
+    "id": "volume",
+    "name": "Volume & output",
+    "category": "System",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "audio"
+    ],
+    "view": "system",
+    "refresh": 3000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Control the current audio endpoint and inspect outputs.",
+    "tier": "T1"
+  },
+  {
+    "id": "microphone",
+    "name": "Microphone mute",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "audio"
+    ],
+    "view": "system",
+    "refresh": 3000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Mute or unmute the default input endpoint.",
+    "tier": "T1"
+  },
+  {
+    "id": "theme",
+    "name": "Windows theme",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "theme"
+    ],
+    "view": "system",
+    "refresh": 6000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Switch Windows between light and dark.",
+    "tier": "T1"
+  },
+  {
+    "id": "uptime",
+    "name": "Uptime",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "system"
+    ],
+    "view": "system",
+    "refresh": 2500,
+    "flyout": true,
+    "fields": {},
+    "summary": "Time since Windows started.",
+    "tier": "T1"
+  },
+  {
+    "id": "power-menu",
+    "name": "Power menu",
+    "category": "System",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "native"
+    ],
+    "view": "system",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {},
+    "summary": "Restart or shut down with confirmation.",
+    "tier": "T1"
+  },
+  {
+    "id": "show-desktop",
+    "name": "Show desktop",
+    "category": "System",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "native"
+    ],
+    "view": "system",
+    "refresh": 0,
+    "flyout": false,
+    "fields": {},
+    "summary": "Toggle the Windows desktop.",
+    "tier": "T1"
+  },
+  {
+    "id": "top-cpu",
+    "name": "Top CPU processes",
+    "category": "System",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "processes"
+    ],
+    "view": "system",
+    "refresh": 6000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Processes using the most CPU.",
+    "tier": "T1"
+  },
+  {
+    "id": "top-ram",
+    "name": "Top RAM processes",
+    "category": "System",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "processes"
+    ],
+    "view": "system",
+    "refresh": 6000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Processes using the most memory.",
+    "tier": "T1"
+  },
+  {
+    "id": "app-folder",
+    "name": "App group",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "native"
+    ],
+    "view": "system",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "paths": {
+        "kind": "textarea",
+        "label": "App paths, one per line",
+        "initial": ""
+      }
+    },
+    "summary": "Open a set of configurable application shortcuts.",
+    "tier": "T1"
+  },
+  {
+    "id": "recent-files",
+    "name": "Recent files",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "recent"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Shortcuts from the Windows Recent folder.",
+    "tier": "T1"
+  },
+  {
+    "id": "folder-shortcuts",
+    "name": "Folder shortcuts",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "native"
+    ],
+    "view": "system",
+    "refresh": 0,
+    "flyout": true,
+    "fields": {
+      "paths": {
+        "kind": "textarea",
+        "label": "Folder paths, one per line",
+        "initial": ""
+      }
+    },
+    "summary": "Open your preferred folders.",
+    "tier": "T1"
+  },
+  {
+    "id": "downloads",
+    "name": "Downloads",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "downloads"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Recent files in Downloads.",
+    "tier": "T1"
+  },
+  {
+    "id": "recycle-bin",
+    "name": "Recycle bin",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "recycle"
+    ],
+    "view": "system",
+    "refresh": 15000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Count and empty deleted items.",
+    "tier": "T1"
+  },
+  {
+    "id": "drives",
+    "name": "Drives",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "disks"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Open volumes and safely remove removable media.",
+    "tier": "T1"
+  },
+  {
+    "id": "launcher",
+    "name": "App launcher",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "launcher"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Launch from Windows Start menu shortcuts.",
+    "tier": "T1"
+  },
+  {
+    "id": "app-search",
+    "name": "App search",
+    "category": "Apps & Files",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "launcher"
+    ],
+    "view": "system",
+    "refresh": 30000,
+    "flyout": true,
+    "fields": {},
+    "summary": "Search Windows Start menu shortcuts.",
+    "tier": "T1"
   }
 ]
