@@ -1,7 +1,14 @@
 mod appbar;
+mod config;
+mod dock_apps;
+mod file_drop;
+mod icons;
 mod taskbar_recovery;
+mod windows_list;
 
 use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller4;
+use windows::core::Interface;
 
 fn settings(app: &tauri::AppHandle) -> tauri::Result<()> {
     let window = match app.get_webview_window("settings") {
@@ -46,6 +53,7 @@ fn size_bar(window: WebviewWindow, width: u32) -> Result<(), String> {
                 appbar::resize(hwnd, width.clamp(96, 10_000) as i32);
                 if !ui.is_visible().unwrap_or(false) {
                     let _ = ui.show();
+                    file_drop::attach_children(hwnd);
                 }
             }
         })
@@ -59,15 +67,21 @@ fn quit(app: tauri::AppHandle) {
 
 pub fn run() {
     let mut args = std::env::args().skip(1);
-    let maintenance = match args.next().as_deref() {
+    let mode = args.next();
+    let maintenance = match mode.as_deref() {
         Some("--restore-taskbar") => Some(taskbar_recovery::restore_now()),
-        Some("--taskbar-watchdog") => {
+        Some("--taskbar-watchdog" | "--spawn-taskbar-watchdog") => {
             let result = args
                 .next()
                 .and_then(|arg| arg.parse().ok())
                 .ok_or_else(|| std::io::Error::other("missing watchdog parent PID"))
                 .map_err(Into::into)
-                .and_then(taskbar_recovery::watch);
+                .and_then(|pid| match mode.as_deref() {
+                    Some("--spawn-taskbar-watchdog") => {
+                        taskbar_recovery::spawn_watchdog(pid).map_err(Into::into)
+                    }
+                    _ => taskbar_recovery::watch(pid),
+                });
             Some(result)
         }
         _ => None,
@@ -91,14 +105,54 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             let _ = open_settings(app.clone());
         }))
-        .invoke_handler(tauri::generate_handler![size_bar, open_settings, quit])
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            size_bar,
+            open_settings,
+            quit,
+            dock_apps::dock_snapshot,
+            dock_apps::app_icon,
+            dock_apps::pick_apps,
+            dock_apps::import_pins,
+            dock_apps::unpin_app,
+            dock_apps::reorder_apps,
+            dock_apps::activate_app,
+            dock_apps::app_menu,
+        ])
         .setup(|app| {
             let bar = app
                 .get_webview_window("main")
                 .expect("configured bar window");
             let _ = window_vibrancy::apply_acrylic(&bar, Some((25, 35, 48, 170)));
             taskbar_recovery::start_watchdog()?;
-            appbar::attach(bar.hwnd()?)?;
+            let hwnd = bar.hwnd()?;
+            appbar::attach(hwnd)?;
+            let dock = dock_apps::DockApps::load(
+                app.path().app_config_dir()?.join("settings.json"),
+                app.path().app_cache_dir()?.join("app-icons"),
+            );
+            let offer_import = dock.offer_import();
+            app.manage(dock);
+            let handle = app.handle().clone();
+            let dock_hwnd = hwnd.0 as isize;
+            bar.with_webview(move |view| {
+                if let Ok(controller) = view.controller().cast::<ICoreWebView2Controller4>() {
+                    let _ = unsafe { controller.SetAllowExternalDrop(false) };
+                }
+                let hwnd = windows::Win32::Foundation::HWND(dock_hwnd as _);
+                if let Err(error) = file_drop::attach(hwnd, handle) {
+                    eprintln!("{error}");
+                }
+            })?;
+            let handle = app.handle().clone();
+            windows_list::watch(hwnd.0 as isize, move |running| {
+                handle
+                    .state::<dock_apps::DockApps>()
+                    .update_running(&handle, running);
+            })?;
+            if offer_import {
+                let _ = open_settings(app.handle().clone());
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
