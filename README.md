@@ -43,6 +43,10 @@ The layout and per-widget settings are saved in `widgets.json` alongside the pin
 
 World clocks use IANA time zone names such as `Europe/Ljubljana`. Choose a 12-hour or 24-hour clock per widget. Weather settings can search by city or accept coordinates directly. Forecast and air quality readings are cached for 10 minutes and a warning appears when the app falls back to the last saved reading. The moon tile estimates the phase locally.
 
+### System and file widgets
+
+System widgets use Windows counters and Shell data. Available controls depend on the installed hardware and Windows permissions. Wi-Fi and Bluetooth use the Windows radio API, while airplane mode, hotspot, output device selection and safe eject open the corresponding Windows controls. GPU monitoring uses NVML when available and falls back to Windows performance counters. CPU temperature requires LibreHardwareMonitor. The experimental tray is omitted.
+
 ## Phases
 
 - [x] 1 — project setup
@@ -51,7 +55,7 @@ World clocks use IANA time zone names such as `Europe/Ljubljana`. Choose a 12-ho
 - [x] 3 — pinned and running apps
 - [x] 4a — widget framework and gallery
 - [x] 4b — clocks and weather
-- [ ] 4c — system and file widgets
+- [x] 4c — system and file widgets
 - [ ] 4d — media and productivity
 - [ ] 4e — connections
 - [ ] 4f — AI widgets and catalog completion

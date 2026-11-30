@@ -1,3 +1,6 @@
+mod controls;
+mod gpu;
+mod system;
 mod weather;
 
 use crate::widgets::Fields;
@@ -26,6 +29,7 @@ enum Key {
     System,
     Weather(i32, i32),
     Air(i32, i32),
+    Local(String, String),
 }
 
 fn timestamp() -> u64 {
@@ -55,6 +59,20 @@ impl Key {
                 coord("latitude", 90.0)?,
                 coord("longitude", 180.0)?,
             )),
+            "ping" => {
+                let target = fields
+                    .get("target")
+                    .and_then(Value::as_str)
+                    .unwrap_or("1.1.1.1:443")
+                    .trim();
+                if target.is_empty() || target.len() > 253 {
+                    return Err("Enter a host and port.".into());
+                }
+                Ok(Self::Local(provider.into(), target.into()))
+            }
+            "disks" | "processes" | "network" | "battery" | "language" | "downloads" | "recent"
+            | "recycle" | "launcher" | "brightness" | "theme" | "audio" | "radios" | "gpu"
+            | "temperature" => Ok(Self::Local(provider.into(), String::new())),
             _ => Err("Unknown provider.".into()),
         }
     }
@@ -63,13 +81,19 @@ impl Key {
         match self {
             Self::Weather(lat, lon) => Some(dir.join(format!("weather-{lat}-{lon}.json"))),
             Self::Air(lat, lon) => Some(dir.join(format!("air-{lat}-{lon}.json"))),
-            Self::System => None,
+            Self::System | Self::Local(..) => None,
         }
     }
 
     fn ttl(&self) -> Duration {
         match self {
             Self::System => Duration::from_millis(2_500),
+            Self::Local(kind, _) => Duration::from_secs(match kind.as_str() {
+                "network" | "language" | "audio" => 3,
+                "processes" | "radios" | "theme" | "gpu" => 6,
+                "battery" | "recycle" | "ping" => 15,
+                _ => 30,
+            }),
             Self::Weather(..) | Self::Air(..) => Duration::from_secs(10 * 60),
         }
     }
@@ -152,6 +176,7 @@ impl Providers {
             return entry.value.clone();
         }
 
+        let ttl = key.ttl();
         let result = match key {
             Key::Air(lat, lon) => {
                 weather::air(
@@ -168,6 +193,11 @@ impl Providers {
                     f64::from(lon) / 10_000.0,
                 )
                 .await
+            }
+            Key::Local(kind, argument) => {
+                tauri::async_runtime::spawn_blocking(move || system::read(&kind, &argument))
+                    .await
+                    .unwrap_or(Err(system::UNAVAILABLE))
             }
             Key::System => {
                 let system = self.system.clone();
@@ -196,9 +226,9 @@ impl Providers {
             Err(message) => entry.value.warning = Some(message.into()),
         }
         let retry = if success {
-            key.ttl()
+            ttl
         } else {
-            key.ttl().min(Duration::from_secs(30))
+            ttl.min(Duration::from_secs(30))
         };
         entry.retry = Some(Instant::now() + retry);
         entry.value.clone()
@@ -222,4 +252,67 @@ pub async fn search_weather_city(
     weather::geocode(&state.client, &query)
         .await
         .map_err(str::to_owned)
+}
+
+#[tauri::command]
+pub async fn widget_system_action(
+    window: tauri::WebviewWindow,
+    state: State<'_, Providers>,
+    action: String,
+    argument: Option<String>,
+    level: Option<u32>,
+) -> Result<Value, String> {
+    if !matches!(window.label(), "main" | "widget-flyout") {
+        return Err("This control belongs on the dock or its flyout.".into());
+    }
+    let owner = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
+    let key = match action.as_str() {
+        "volume" | "microphone" => Some("audio"),
+        "wifi" | "bluetooth" => Some("radios"),
+        "empty-bin" => Some("recycle"),
+        "theme" => Some("theme"),
+        "brightness" => Some("brightness"),
+        _ => None,
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        if matches!(action.as_str(), "restart" | "shutdown") {
+            use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+            let description = if action == "restart" {
+                "Restart Windows?"
+            } else {
+                "Shut down Windows?"
+            };
+            let accepted = window
+                .dialog()
+                .message(description)
+                .title("KULABAR")
+                .buttons(MessageDialogButtons::OkCancel)
+                .parent(&window)
+                .blocking_show();
+            if !accepted {
+                return Ok(Value::Null);
+            }
+        }
+        system::action(
+            &action,
+            argument.as_deref().unwrap_or_default(),
+            level,
+            owner,
+        )
+    })
+    .await
+    .map_err(|_| system::DENIED.to_string())?
+    .map_err(str::to_owned)?;
+    if let Some(key) = key {
+        let entry = state
+            .cache
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&Key::Local(key.into(), String::new()))
+            .cloned();
+        if let Some(entry) = entry {
+            entry.lock().await.retry = None;
+        }
+    }
+    Ok(result)
 }

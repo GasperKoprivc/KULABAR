@@ -124,6 +124,7 @@ pub fn run() {
             widgets::widget_layout,
             widgets::change_widgets,
             providers::widget_provider,
+            providers::widget_system_action,
             providers::search_weather_city,
             widget_windows::open_gallery,
             widget_windows::open_widget_flyout,

@@ -1,4 +1,5 @@
 import { useProvider } from './useProvider'
+import { SystemWidget } from './SystemWidget'
 import { ClockWidget } from './ClockWidget'
 import { WeatherWidget } from './WeatherWidget'
 import type { Fields, Manifest } from './registry'
@@ -42,6 +43,7 @@ export function WidgetContent({ manifest, fields, detail = false }: {
 }) {
   switch (manifest.view) {
     case 'clock': return <ClockWidget manifest={manifest} fields={fields} detail={detail} />
+    case 'system': return <SystemWidget manifest={manifest} fields={fields} detail={detail} />
     case 'rings': return <Stats manifest={manifest} fields={fields} detail={detail} />
     case 'weather': return <WeatherWidget manifest={manifest} fields={fields} detail={detail} />
     default: return <div className="widget-readout"><span>{manifest.summary}</span></div>
