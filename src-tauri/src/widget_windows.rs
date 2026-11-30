@@ -12,6 +12,7 @@ pub async fn open_gallery(app: AppHandle, key: Option<u32>) -> Result<(), String
             || "index.html?view=gallery".to_string(),
             |key| format!("index.html?view=gallery&widget={key}"),
         );
+        let theme = crate::appearance::get_appearance(handle.clone()).window_theme();
         let window = match handle.get_webview_window("gallery") {
             Some(window) => {
                 let mut target = window.url()?;
@@ -23,6 +24,7 @@ pub async fn open_gallery(app: AppHandle, key: Option<u32>) -> Result<(), String
             }
             None => WebviewWindowBuilder::new(&handle, "gallery", WebviewUrl::App(url.into()))
                 .title("KULABAR Widget Gallery")
+                .theme(theme)
                 .inner_size(870.0, 550.0)
                 .min_inner_size(610.0, 390.0)
                 .center()
@@ -63,7 +65,20 @@ pub async fn open_widget_flyout(
             edge.x,
             (edge.x + size.width as i32 - (width * scale).round() as i32).max(edge.x),
         );
-        let top = (center.y - ((height + 10.0) * scale).round() as i32).max(edge.y);
+        let appearance = handle
+            .state::<crate::preferences::Preferences>()
+            .lock()
+            .appearance;
+        let gap = (10.0 * scale).round() as i32;
+        let flyout_height = (height * scale).round() as i32;
+        let top = match appearance.edge {
+            crate::appearance::Edge::Top => center.y + bar.inner_size()?.height as i32 + gap,
+            crate::appearance::Edge::Bottom => center.y - flyout_height - gap,
+        }
+        .clamp(
+            edge.y,
+            (edge.y + size.height as i32 - flyout_height).max(edge.y),
+        );
         let query = format!("view=flyout&widget={key}");
         let window = match handle.get_webview_window("widget-flyout") {
             Some(window) => {
@@ -92,7 +107,7 @@ pub async fn open_widget_flyout(
                 .always_on_top(true)
                 .visible(false)
                 .build()?;
-                let _ = window_vibrancy::apply_acrylic(&window, Some((22, 32, 47, 219)));
+                appearance.apply_material(&window);
                 window
             }
         };

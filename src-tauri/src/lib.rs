@@ -1,10 +1,12 @@
 mod appbar;
+mod appearance;
 mod clipboard;
 mod config;
 mod connections;
 mod dock_apps;
 mod file_drop;
 mod icons;
+mod preferences;
 mod productivity;
 mod providers;
 mod taskbar_recovery;
@@ -22,6 +24,7 @@ fn settings(app: &tauri::AppHandle, connections: bool) -> tauri::Result<()> {
     } else {
         "index.html?view=settings"
     };
+    let theme = appearance::get_appearance(app.clone()).window_theme();
     let window = match app.get_webview_window("settings") {
         Some(window) => {
             if connections {
@@ -38,8 +41,9 @@ fn settings(app: &tauri::AppHandle, connections: bool) -> tauri::Result<()> {
         }
         None => WebviewWindowBuilder::new(app, "settings", WebviewUrl::App(route.into()))
             .title("KULABAR Settings")
-            .inner_size(480.0, 340.0)
-            .min_inner_size(360.0, 250.0)
+            .theme(theme)
+            .inner_size(900.0, 650.0)
+            .min_inner_size(600.0, 420.0)
             .center()
             .build()?,
     };
@@ -133,6 +137,12 @@ pub fn run() {
             size_bar,
             open_settings,
             quit,
+            appearance::get_appearance,
+            appearance::update_appearance,
+            appearance::refresh_material,
+            appearance::process_millis,
+            preferences::manage_profile,
+            dock_apps::bar_menu,
             dock_apps::dock_snapshot,
             dock_apps::app_icon,
             dock_apps::pick_apps,
@@ -165,20 +175,21 @@ pub fn run() {
             let bar = app
                 .get_webview_window("main")
                 .expect("configured bar window");
-            let _ = window_vibrancy::apply_acrylic(&bar, Some((25, 35, 48, 170)));
+            let preferences = preferences::Preferences::load(&app.path().app_config_dir()?);
+            let profile = preferences.lock().clone();
+            app.manage(preferences);
+            profile.appearance.apply_material(&bar);
             taskbar_recovery::start_watchdog()?;
             let hwnd = bar.hwnd()?;
-            appbar::attach(hwnd)?;
+            appbar::attach(hwnd, profile.appearance)?;
             let dock = dock_apps::DockApps::load(
-                app.path().app_config_dir()?.join("settings.json"),
+                &profile.apps,
                 app.path().app_cache_dir()?.join("app-icons"),
             );
             let offer_import = dock.offer_import();
             app.manage(dock);
             app.manage(connections::Connections::default());
-            app.manage(widgets::WidgetLayout::load(
-                app.path().app_config_dir()?.join("widgets.json"),
-            ));
+            app.manage(widgets::WidgetLayout::load(profile.widgets));
             app.manage(providers::Providers::new(
                 app.path().app_cache_dir()?.join("providers"),
             )?);

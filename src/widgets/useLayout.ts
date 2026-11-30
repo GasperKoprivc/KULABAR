@@ -9,7 +9,7 @@ export type Change =
   | { type: 'remove'; key: number }
   | { type: 'move'; key: number; before?: number }
   | { type: 'resize'; key: number; size: number }
-  | { type: 'configure'; key: number; fields: Fields }
+  | { type: 'configure'; key: number; fields: Fields; size?: number }
   | { type: 'edit'; editing: boolean }
 
 const empty: Layout = { revision: -1, editing: false, items: [] }

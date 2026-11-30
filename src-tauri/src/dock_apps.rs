@@ -1,6 +1,7 @@
 use crate::{
     config::{self, Config, Pin, wide},
     icons::Icons,
+    preferences::{Preferences, Profile},
     windows_list::{AppWindow, RunningApp},
 };
 use serde::Serialize;
@@ -49,7 +50,6 @@ struct DockData {
 }
 
 pub struct DockApps {
-    config_file: PathBuf,
     data: Mutex<DockData>,
     icons: Icons,
 }
@@ -111,17 +111,20 @@ impl DockData {
 }
 
 impl DockApps {
-    pub fn load(config_file: PathBuf, cache: PathBuf) -> Self {
-        let config = Config::load(&config_file);
+    pub fn pins_from(config: &Config) -> Vec<Pin> {
         let mut seen = HashSet::new();
-        let pins = config
+        config
             .pins
-            .into_iter()
+            .iter()
+            .cloned()
             .filter_map(Pin::from_path)
             .filter(|pin| seen.insert(pin.id.clone()))
-            .collect();
+            .collect()
+    }
+
+    pub fn load(config: &Config, cache: PathBuf) -> Self {
+        let pins = Self::pins_from(config);
         Self {
-            config_file,
             data: Mutex::new(DockData {
                 revision: 0,
                 pins,
@@ -131,6 +134,13 @@ impl DockApps {
             }),
             icons: Icons::new(cache),
         }
+    }
+
+    pub fn replace_pins(&self, app: &AppHandle, pins: Vec<Pin>, answered: bool) {
+        let mut data = self.data.lock().unwrap();
+        data.pins = pins;
+        data.import_answered = answered;
+        data.publish(app);
     }
 
     pub fn offer_import(&self) -> bool {
@@ -165,12 +175,15 @@ impl DockApps {
     fn save(
         &self,
         app: &AppHandle,
+        profile: &mut Profile,
         data: &mut DockData,
         pins: Vec<Pin>,
         answered: bool,
     ) -> Result<(), String> {
-        Config::save(&self.config_file, &pins, answered)
-            .map_err(|error| format!("Could not save pins: {error}"))?;
+        let mut next = profile.clone();
+        next.apps = Config::with_pins(&pins, answered);
+        next.apps.validate()?;
+        app.state::<Preferences>().save(profile, next)?;
         data.pins = pins;
         data.import_answered = answered;
         data.publish(app);
@@ -178,6 +191,8 @@ impl DockApps {
     }
 
     fn add(&self, app: &AppHandle, pins: Vec<Pin>, answer_import: bool) -> Result<(), String> {
+        let preferences = app.state::<Preferences>();
+        let mut profile = preferences.lock();
         let mut data = self.data.lock().unwrap();
         let mut combined = data.pins.clone();
         let mut ids: HashSet<_> = combined.iter().map(|pin| pin.id.clone()).collect();
@@ -186,15 +201,17 @@ impl DockApps {
         if combined.len() == data.pins.len() && answered == data.import_answered {
             return Ok(());
         }
-        self.save(app, &mut data, combined, answered)
+        self.save(app, &mut profile, &mut data, combined, answered)
     }
 
     fn unpin(&self, app: &AppHandle, id: &str) -> Result<(), String> {
+        let preferences = app.state::<Preferences>();
+        let mut profile = preferences.lock();
         let mut data = self.data.lock().unwrap();
         let mut pins = data.pins.clone();
         pins.retain(|pin| pin.id != id);
         let answered = data.import_answered;
-        self.save(app, &mut data, pins, answered)
+        self.save(app, &mut profile, &mut data, pins, answered)
     }
 }
 
@@ -301,12 +318,14 @@ fn move_entry<T>(items: &mut Vec<T>, id_of: impl Fn(&T) -> &str, from: &str, to:
 
 #[tauri::command]
 pub fn reorder_apps(app: AppHandle, from: String, to: String) -> Result<(), String> {
+    let preferences = app.state::<Preferences>();
+    let mut profile = preferences.lock();
     let state = app.state::<DockApps>();
     let mut data = state.data.lock().unwrap();
     let mut pins = data.pins.clone();
     if move_entry(&mut pins, |pin| &pin.id, &from, &to) {
         let answered = data.import_answered;
-        return state.save(&app, &mut data, pins, answered);
+        return state.save(&app, &mut profile, &mut data, pins, answered);
     }
     if pins.iter().all(|pin| pin.id != from && pin.id != to)
         && move_entry(&mut data.running, |group| &group.id, &from, &to)
@@ -435,7 +454,15 @@ fn popup(owner: HWND, app: &AppHandle, entry: DockEntry, anchor: POINT) -> Resul
     let selected = unsafe {
         TrackPopupMenu(
             *menu,
-            TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN,
+            TPM_RETURNCMD
+                | TPM_RIGHTBUTTON
+                | if app.state::<Preferences>().lock().appearance.edge
+                    == crate::appearance::Edge::Top
+                {
+                    TPM_TOPALIGN
+                } else {
+                    TPM_BOTTOMALIGN
+                },
             anchor.x,
             anchor.y,
             None,
@@ -480,6 +507,80 @@ pub fn app_menu(window: WebviewWindow, id: String, x: f64, y: f64) -> Result<(),
                     y: position.y + (y * scale).round() as i32,
                 };
                 popup(hwnd, ui.app_handle(), entry, anchor)
+            })();
+            report(ui.app_handle(), result);
+        })
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn bar_menu(window: WebviewWindow) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Only the dock has a dock menu.".into());
+    }
+    let ui = window.clone();
+    let top = window.state::<Preferences>().lock().appearance.edge == crate::appearance::Edge::Top;
+    window
+        .run_on_main_thread(move || {
+            let result = (|| {
+                let hwnd = ui.hwnd().map_err(|error| error.to_string())?;
+                let menu = unsafe { CreatePopupMenu().map(|menu| Owned::new(menu)) }
+                    .map_err(|error| error.to_string())?;
+                for (id, label) in [
+                    "Settings",
+                    "Widget gallery",
+                    "Edit dock",
+                    "Pin an app",
+                    "Quit and restore taskbar",
+                ]
+                .iter()
+                .enumerate()
+                {
+                    append(*menu, id + 1, label).map_err(|error| error.to_string())?;
+                }
+                let mut cursor = POINT::default();
+                unsafe { GetCursorPos(&mut cursor) }.map_err(|error| error.to_string())?;
+                let alignment = if top { TPM_TOPALIGN } else { TPM_BOTTOMALIGN };
+                let _ = unsafe { SetForegroundWindow(hwnd) };
+                let selected = unsafe {
+                    TrackPopupMenu(
+                        *menu,
+                        TPM_RETURNCMD | TPM_RIGHTBUTTON | alignment,
+                        cursor.x,
+                        cursor.y,
+                        None,
+                        hwnd,
+                        None,
+                    )
+                }
+                .0;
+                let _ = unsafe { PostMessageW(Some(hwnd), WM_NULL, WPARAM(0), LPARAM(0)) };
+                let app = ui.app_handle();
+                match selected {
+                    1 => crate::open_settings(app.clone())?,
+                    2 => {
+                        let app = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let result =
+                                crate::widget_windows::open_gallery(app.clone(), None).await;
+                            report(&app, result);
+                        });
+                    }
+                    3 => {
+                        app.state::<crate::widgets::WidgetLayout>()
+                            .change(app, crate::widgets::WidgetChange::Edit { editing: true })?;
+                    }
+                    4 => {
+                        let window = ui.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let result = pick_apps(window.clone()).await;
+                            report(window.app_handle(), result);
+                        });
+                    }
+                    5 => crate::quit(app.clone()),
+                    _ => {}
+                }
+                Ok(())
             })();
             report(ui.app_handle(), result);
         })

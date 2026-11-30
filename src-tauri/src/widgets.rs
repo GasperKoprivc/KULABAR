@@ -3,7 +3,7 @@ use serde_json::{Map, Value};
 use std::{
     collections::{HashMap, HashSet},
     fs, io,
-    path::{Path, PathBuf},
+    path::Path,
     sync::{Mutex, OnceLock},
 };
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -47,7 +47,7 @@ pub struct Widget {
 }
 
 #[derive(Clone, Deserialize, Serialize)]
-struct Layout {
+pub struct Layout {
     version: u32,
     next: u32,
     items: Vec<Widget>,
@@ -78,12 +78,29 @@ pub struct LayoutSnapshot {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum WidgetChange {
-    Edit { editing: bool },
-    Add { id: String, before: Option<u32> },
-    Remove { key: u32 },
-    Move { key: u32, before: Option<u32> },
-    Resize { key: u32, size: u8 },
-    Configure { key: u32, fields: Fields },
+    Edit {
+        editing: bool,
+    },
+    Add {
+        id: String,
+        before: Option<u32>,
+    },
+    Remove {
+        key: u32,
+    },
+    Move {
+        key: u32,
+        before: Option<u32>,
+    },
+    Resize {
+        key: u32,
+        size: u8,
+    },
+    Configure {
+        key: u32,
+        fields: Fields,
+        size: Option<u8>,
+    },
 }
 
 struct Saved {
@@ -103,7 +120,6 @@ impl Saved {
 }
 
 pub struct WidgetLayout {
-    file: PathBuf,
     data: Mutex<Saved>,
 }
 
@@ -168,49 +184,103 @@ pub fn write_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
     fs::rename(temp, path)
 }
 
-impl WidgetLayout {
-    pub fn load(file: PathBuf) -> Self {
-        let mut layout = fs::read(&file)
+impl Layout {
+    pub fn load(path: &Path) -> Self {
+        fs::read(path)
             .ok()
-            .and_then(|json| serde_json::from_slice::<Layout>(&json).ok())
-            .filter(|layout| layout.version == 1)
-            .unwrap_or_default();
-        let mut ids = HashSet::new();
+            .and_then(|json| serde_json::from_slice::<Self>(&json).ok())
+            .and_then(|mut layout| layout.validate().ok().map(|()| layout))
+            .unwrap_or_default()
+    }
+
+    pub fn validate(&mut self) -> Result<(), String> {
+        if self.version != 1 || self.items.len() > 48 || self.next >= u32::MAX - 48 {
+            return Err("Invalid widget layout.".into());
+        }
+        let mut keys = HashSet::new();
         let mut groups = HashSet::new();
-        layout.items.retain_mut(|widget| {
-            let Ok(item) = manifest(&widget.id) else {
-                return false;
-            };
+        for widget in &mut self.items {
+            let item = manifest(&widget.id)?;
             if widget.key == 0
-                || !ids.insert(widget.key)
+                || widget.key >= u32::MAX - 49
+                || !keys.insert(widget.key)
                 || (is_apps(&widget.id) && !groups.insert(widget.id.clone()))
+                || !item.sizes.contains(&widget.size)
             {
-                return false;
+                return Err("Invalid widget identifier or size.".into());
             }
             widget.fields = normalized(item, &widget.fields);
-            if !item.sizes.contains(&widget.size) {
-                widget.size = item.sizes[0];
+        }
+        self.next = self.next.max(keys.into_iter().max().unwrap_or(0) + 1);
+        Ok(())
+    }
+
+    pub fn keys(&self) -> Vec<u32> {
+        self.items.iter().map(|item| item.key).collect()
+    }
+
+    pub fn next(&self) -> u32 {
+        self.next
+    }
+
+    pub fn rekey(&mut self, start: u32) -> Result<(), String> {
+        self.next = start
+            .checked_add(self.items.len() as u32)
+            .ok_or("No more widget IDs are available.")?;
+        for (index, item) in self.items.iter_mut().enumerate() {
+            item.key = start + index as u32;
+        }
+        self.validate()
+    }
+
+    pub fn strip_private_urls(&mut self) {
+        for item in &mut self.items {
+            for field in item.fields.values_mut() {
+                let Some(url) = field
+                    .as_str()
+                    .and_then(|value| tauri::Url::parse(value).ok())
+                else {
+                    continue;
+                };
+                if matches!(url.scheme(), "http" | "https")
+                    && (!url.username().is_empty()
+                        || url.password().is_some()
+                        || url.query().is_some()
+                        || url.fragment().is_some())
+                {
+                    *field = Value::String(String::new());
+                }
             }
-            true
-        });
-        layout.items.truncate(48);
-        layout.next = layout.next.max(
-            layout
-                .items
-                .iter()
-                .map(|item| item.key)
-                .max()
-                .unwrap_or(0)
-                .saturating_add(1),
-        );
+        }
+    }
+}
+
+impl WidgetLayout {
+    pub fn load(layout: Layout) -> Self {
         Self {
-            file,
             data: Mutex::new(Saved {
                 layout,
                 revision: 0,
                 editing: false,
             }),
         }
+    }
+
+    pub fn replace(&self, app: &AppHandle, layout: Layout, old_keys: Vec<u32>) {
+        let snapshot = {
+            let mut data = self.data.lock().unwrap();
+            data.layout = layout;
+            data.editing = false;
+            data.revision += 1;
+            data.snapshot()
+        };
+        if let Some(state) = app.try_state::<crate::productivity::Productivity>() {
+            for key in old_keys {
+                state.remove(key);
+            }
+        }
+        self.sync_services(app);
+        let _ = app.emit("widgets-changed", snapshot);
     }
 
     pub fn item(&self, key: u32) -> Result<Widget, String> {
@@ -256,6 +326,8 @@ impl WidgetLayout {
     }
 
     pub fn change(&self, app: &AppHandle, change: WidgetChange) -> Result<LayoutSnapshot, String> {
+        let preferences = app.state::<crate::preferences::Preferences>();
+        let mut profile = preferences.lock();
         let removed = match &change {
             WidgetChange::Remove { key } => Some(*key),
             _ => None,
@@ -267,8 +339,9 @@ impl WidgetLayout {
             } else {
                 let mut layout = data.layout.clone();
                 apply(&mut layout, change)?;
-                write_json(&self.file, &layout)
-                    .map_err(|error| format!("Could not save widgets: {error}"))?;
+                let mut next = profile.clone();
+                next.widgets = layout.clone();
+                preferences.save(&mut profile, next)?;
                 data.layout = layout;
             }
             data.revision += 1;
@@ -335,10 +408,17 @@ fn apply(layout: &mut Layout, change: WidgetChange) -> Result<(), String> {
             }
             widget.size = size;
         }
-        WidgetChange::Configure { key, fields } => {
+        WidgetChange::Configure { key, fields, size } => {
             let position = pos(&layout.items, key)?;
             let widget = &mut layout.items[position];
-            widget.fields = normalized(manifest(&widget.id)?, &fields);
+            let item = manifest(&widget.id)?;
+            if let Some(size) = size {
+                if !item.sizes.contains(&size) {
+                    return Err("Unsupported widget size.".into());
+                }
+                widget.size = size;
+            }
+            widget.fields = normalized(item, &fields);
         }
     }
     Ok(())
@@ -435,6 +515,7 @@ mod tests {
             &mut layout,
             WidgetChange::Configure {
                 key,
+                size: None,
                 fields: serde_json::from_value(
                     serde_json::json!({"latitude": 110, "city":"Maribor","apiKey":"ignored"}),
                 )
