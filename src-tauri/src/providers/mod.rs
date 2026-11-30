@@ -5,6 +5,7 @@ pub mod integrations;
 mod media;
 mod spectrum;
 mod system;
+mod usage;
 mod weather;
 
 use crate::widgets::Fields;
@@ -34,6 +35,7 @@ enum Key {
     Weather(i32, i32),
     Air(i32, i32),
     Local(String, String),
+    Usage(String, String),
     Remote {
         kind: String,
         fields: String,
@@ -119,7 +121,7 @@ impl Key {
                 fields.hash(&mut hash);
                 Some(dir.join(format!("public-{kind}-{:016x}.json", hash.finish())))
             }
-            Self::System | Self::Local(..) | Self::Remote { .. } => None,
+            Self::System | Self::Local(..) | Self::Usage(..) | Self::Remote { .. } => None,
         }
     }
 
@@ -127,6 +129,7 @@ impl Key {
         match self {
             Self::System => Duration::from_millis(2_500),
             Self::Remote { kind, .. } => integrations::interval(kind),
+            Self::Usage(..) => Duration::from_secs(300),
             Self::Local(kind, _) if kind == "spectrum" => Duration::from_millis(240),
             Self::Local(kind, _) if kind == "media" => Duration::from_millis(1600),
             Self::Local(kind, _) => Duration::from_secs(match kind.as_str() {
@@ -227,6 +230,13 @@ impl Providers {
 
         let ttl = key.ttl();
         let result = match key {
+            Key::Usage(kind, fields) => tauri::async_runtime::spawn_blocking(move || {
+                let fields = serde_json::from_str::<Fields>(&fields)
+                    .map_err(|_| "Invalid usage settings.")?;
+                usage::read(&kind, &fields)
+            })
+            .await
+            .unwrap_or(Err("The usage provider is unavailable.")),
             Key::Remote { kind, fields, .. } => match serde_json::from_str::<Fields>(&fields) {
                 Ok(fields) => integrations::read(&self.client, connections, &kind, &fields).await,
                 Err(_) => Err("Invalid widget settings."),
@@ -330,7 +340,37 @@ pub async fn widget_provider(
         });
     }
     let connections = app.state::<crate::connections::Connections>();
-    let key = if provider == "integration" {
+    let key = if provider == "usage" {
+        let kind = fields
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or("Missing usage provider.")?;
+        if !matches!(kind, "ai-codex" | "ai-chatgpt" | "ai-claude" | "ai-gemini") {
+            return Err("Unknown usage provider.".into());
+        }
+        let layout = app.state::<crate::widgets::WidgetLayout>();
+        let mut request = match fields
+            .get("widgetKey")
+            .and_then(Value::as_u64)
+            .and_then(|key| u32::try_from(key).ok())
+        {
+            Some(key) => {
+                let widget = layout.item(key)?;
+                if widget.id != kind {
+                    return Err("The usage widget changed.".into());
+                }
+                widget.fields
+            }
+            None => crate::widgets::integration_fields(kind, "")?,
+        };
+        if kind != "ai-codex" {
+            request.remove("allowLocal");
+        }
+        Key::Usage(
+            kind.into(),
+            serde_json::to_string(&request).map_err(|_| "Invalid usage settings.")?,
+        )
+    } else if provider == "integration" {
         let kind = fields
             .get("kind")
             .and_then(Value::as_str)

@@ -1,4 +1,6 @@
 import { useProvider } from './useProvider'
+import { AiWidget } from './AiWidget'
+import { CatalogWidget } from './CatalogWidget'
 import { IntegrationWidget } from './IntegrationWidget'
 import { ProductivityWidget } from './ProductivityWidget'
 import { MediaWidget } from './MediaWidget'
@@ -46,6 +48,8 @@ export function WidgetContent({ manifest, fields, detail = false, widgetKey, int
 }) {
   switch (manifest.view) {
     case 'clock': return <ClockWidget manifest={manifest} fields={fields} detail={detail} />
+    case 'ai': return <AiWidget manifest={manifest} fields={fields} detail={detail} widgetKey={widgetKey} />
+    case 'catalog': return <CatalogWidget manifest={manifest} fields={fields} detail={detail} />
     case 'integration': return <IntegrationWidget manifest={manifest} fields={fields} detail={detail} />
     case 'productivity': return <ProductivityWidget manifest={manifest} fields={fields} detail={detail} widgetKey={widgetKey} />
     case 'media': return <MediaWidget manifest={manifest} fields={fields} detail={detail} interactive={interactive} />

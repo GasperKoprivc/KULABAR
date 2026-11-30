@@ -279,3 +279,15 @@
 .contribution-grid i[data-level="4"] { background:#a2f6b9; }
 .integration-detail .contribution-grid { gap:2px; }
 .live-preview { height:100%; }
+
+.catalog-local { height:100%; }
+.ai-usage { display:grid; min-width:0; height:100%; padding:3px 5px; gap:1px; align-content:center; position:relative; }
+.usage-row { display:grid; min-width:0; grid-template-columns:32px minmax(9px,1fr) 23px; gap:3px; align-items:center; font-size:8px; line-height:1.1; }
+.usage-row meter { height:7px; width:100%; }
+.usage-row strong { text-align:right; color:#b5ecfd; }
+.usage-source { font-size:8px; color:#bfcfe1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ai-usage-detail { height:auto; padding:5px 0; gap:10px; }
+.ai-usage-detail .usage-row { grid-template-columns:minmax(54px,auto) 1fr 42px; font-size:12px; gap:6px; }
+.ai-usage-detail meter { height:11px; }
+.ai-usage-detail small { grid-column:1/-1; color:#a7bfd5; }
+.ai-usage-detail p { font-size:12px; color:#c4d9ee; }

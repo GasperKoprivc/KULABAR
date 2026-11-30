@@ -97,7 +97,7 @@ export function Gallery({ selected }: { selected: number }) {
     </aside>
     <section className="gallery-content">
       <header className="gallery-header">
-        <div><h1>{category}</h1><span>{matches.length} widgets · {layout.items.length} in bar</span></div>
+        <div><h1>{category}</h1><span>{matches.length} {matches.length === 1 ? 'widget' : 'widgets'} · {layout.items.length} in bar</span></div>
         <button type="button" onClick={() => void change({ type: 'edit', editing: !layout.editing })}>
           {layout.editing ? 'Finish editing' : 'Edit bar'}
         </button>

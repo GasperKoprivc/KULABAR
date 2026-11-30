@@ -367,6 +367,57 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_release_has_at_least_120_unique_widgets_with_supported_previews() {
+        let catalog: Vec<Value> =
+            serde_json::from_str(include_str!("../../src/widgets/catalog.json")).unwrap();
+        assert!(
+            catalog.len() >= 120,
+            "widget catalog has only {}",
+            catalog.len()
+        );
+        let mut names = HashSet::new();
+        for widget in catalog {
+            let id = widget["id"].as_str().unwrap();
+            assert!(names.insert(id.to_string()), "duplicate widget {id}");
+            let manifest = manifest(id).unwrap();
+            assert!(
+                !manifest.sizes.is_empty()
+                    && manifest.sizes.iter().all(|size| (1..=4).contains(size)),
+                "{id} has invalid sizes"
+            );
+            assert!(matches!(widget["tier"].as_str(), Some("T1" | "T2" | "T3")));
+            let view = widget["view"].as_str().unwrap();
+            assert!(
+                matches!(
+                    view,
+                    "apps"
+                        | "clock"
+                        | "rings"
+                        | "weather"
+                        | "system"
+                        | "productivity"
+                        | "media"
+                        | "integration"
+                        | "ai"
+                        | "catalog"
+                ),
+                "{id} has no preview"
+            );
+            let providers = widget["providers"].as_array().unwrap();
+            assert!(!providers.is_empty(), "{id} has no provider");
+            if providers.iter().any(|provider| provider == "integration") {
+                let source = crate::providers::integrations::source(id)
+                    .unwrap_or_else(|| panic!("{id} has no integration routing"));
+                if crate::providers::integrations::needs_credential(id) {
+                    assert_eq!(widget["connection"], source);
+                    assert!(crate::connections::service(source).is_ok());
+                }
+            }
+            assert!(create(id, 7).is_ok());
+        }
+    }
+
+    #[test]
     fn layout_edits_preserve_identifiers_and_reject_invalid_fields() {
         let mut layout = Layout::default();
         apply(

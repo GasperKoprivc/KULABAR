@@ -3185,5 +3185,362 @@
     "tier": "T2",
     "summary": "Open tasks in a Microsoft To Do list.",
     "connection": "microsoft"
+  },
+  {
+    "id": "ai-claude",
+    "name": "Claude usage",
+    "category": "AI",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "usage"
+    ],
+    "view": "ai",
+    "tier": "T3",
+    "refresh": 300000,
+    "fields": {
+      "session": {
+        "label": "Session used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      },
+      "weekly": {
+        "label": "Weekly used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      }
+    },
+    "flyout": true,
+    "summary": "Manually entered session and weekly usage percentages."
+  },
+  {
+    "id": "ai-chatgpt",
+    "name": "ChatGPT usage",
+    "category": "AI",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "usage"
+    ],
+    "view": "ai",
+    "tier": "T3",
+    "refresh": 300000,
+    "fields": {
+      "session": {
+        "label": "Session used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      },
+      "weekly": {
+        "label": "Weekly used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      }
+    },
+    "flyout": true,
+    "summary": "Manually entered session and weekly usage percentages."
+  },
+  {
+    "id": "ai-codex",
+    "name": "Codex usage",
+    "category": "AI",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "usage"
+    ],
+    "view": "ai",
+    "tier": "T3",
+    "refresh": 300000,
+    "fields": {
+      "session": {
+        "label": "Session used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      },
+      "weekly": {
+        "label": "Weekly used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      },
+      "allowLocal": {
+        "label": "Read usage from my local signed-in Codex CLI",
+        "kind": "boolean",
+        "initial": false
+      },
+      "executable": {
+        "label": "Full path to codex.exe (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "flyout": true,
+    "summary": "Optional local Codex usage and manual percentages."
+  },
+  {
+    "id": "ai-gemini",
+    "name": "Gemini usage",
+    "category": "AI",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "usage"
+    ],
+    "view": "ai",
+    "tier": "T3",
+    "refresh": 300000,
+    "fields": {
+      "session": {
+        "label": "Session used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      },
+      "weekly": {
+        "label": "Weekly used (%)",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100
+      }
+    },
+    "flyout": true,
+    "summary": "Manually entered session and weekly usage percentages."
+  },
+  {
+    "id": "ai-launcher",
+    "name": "AI launcher",
+    "category": "AI",
+    "sizes": [
+      1,
+      2,
+      3
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "catalog",
+    "tier": "T1",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Open ChatGPT, Claude, Codex or Gemini in your browser.",
+    "fields": {
+      "preferred": {
+        "label": "Preferred app",
+        "kind": "select",
+        "initial": "ChatGPT",
+        "options": [
+          "ChatGPT",
+          "Claude",
+          "Codex",
+          "Gemini"
+        ]
+      }
+    }
+  },
+  {
+    "id": "api-credits",
+    "name": "API credit balance",
+    "category": "AI",
+    "connection": "openrouter",
+    "fields": {},
+    "summary": "Remaining OpenRouter API credits from its official management API.",
+    "tier": "T2",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true
+  },
+  {
+    "id": "instagram-followers",
+    "name": "Instagram followers",
+    "category": "Social",
+    "connection": "instagram",
+    "fields": {
+      "reference": {
+        "label": "Professional Instagram account ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "summary": "Follower count from Instagram’s official professional-account API.",
+    "tier": "T3",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true
+  },
+  {
+    "id": "tiktok-followers",
+    "name": "TikTok followers",
+    "category": "Social",
+    "connection": "tiktok",
+    "fields": {},
+    "summary": "Follower count from TikTok’s official Display API.",
+    "tier": "T3",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true
+  },
+  {
+    "id": "x-followers",
+    "name": "X followers",
+    "category": "Social",
+    "connection": "x",
+    "fields": {},
+    "summary": "Follower count for the account associated with the X user token.",
+    "tier": "T3",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true
+  },
+  {
+    "id": "bookmarks",
+    "name": "Bookmarks launcher",
+    "category": "Online & Mail",
+    "summary": "Open your saved public web links.",
+    "fields": {
+      "links": {
+        "label": "One title | URL per line",
+        "kind": "textarea",
+        "initial": ""
+      }
+    },
+    "tier": "T1",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "catalog",
+    "refresh": 0,
+    "flyout": true
+  },
+  {
+    "id": "portfolio",
+    "name": "Portfolio total",
+    "category": "Stocks",
+    "summary": "Total manually entered positions in one currency.",
+    "fields": {
+      "positions": {
+        "label": "One label | value per line",
+        "kind": "textarea",
+        "initial": ""
+      },
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "EUR"
+      }
+    },
+    "tier": "T1",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "catalog",
+    "refresh": 0,
+    "flyout": true
+  },
+  {
+    "id": "leetcode",
+    "name": "LeetCode tracker",
+    "category": "Developer",
+    "summary": "Manually track solved problems against a goal.",
+    "fields": {
+      "solved": {
+        "label": "Solved problems",
+        "kind": "number",
+        "initial": 0,
+        "min": 0,
+        "max": 100000
+      },
+      "goal": {
+        "label": "Goal",
+        "kind": "number",
+        "initial": 100,
+        "min": 1,
+        "max": 100000
+      },
+      "profile": {
+        "label": "LeetCode username (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T1",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "local"
+    ],
+    "view": "catalog",
+    "refresh": 0,
+    "flyout": true
   }
 ]
