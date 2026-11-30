@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { AppIcon } from '../components/AppIcon'
@@ -16,8 +16,26 @@ const categoryIcons: Record<string, string> = {
   'Media & Audio': '♫', AI: '✧', Analytics: '⌁', Developer: '⌘',
   Social: '◉', Stocks: '↗', Finance: '◇', Weather: '☼', 'Online & Mail': '✉',
 }
-const categories = [...new Set(registry.map(item => item.category))]
+const categories = Object.keys(categoryIcons).filter(category => registry.some(item => item.category === category))
 const dragThreshold = 8
+
+function LivePreview({ item, apps }: { item: Manifest; apps: DockEntry[] }) {
+  const reference = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const element = reference.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      root: element.closest('.gallery-content'),
+      rootMargin: '65px 0px',
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return <div className="live-preview" ref={reference}>
+    {visible ? <GalleryPreview item={item} apps={apps} /> : <div className="widget-readout"><span>{item.name}</span></div>}
+  </div>
+}
 
 function GalleryPreview({ item, apps }: { item: Manifest; apps: DockEntry[] }) {
   if (item.view === 'apps') {
@@ -104,7 +122,7 @@ export function Gallery({ selected }: { selected: number }) {
                     if (event.detail && clickCancelled.current) { clickCancelled.current = false; return }
                     void change({ type: 'add', id: item.id })
                   }}>
-                  <Glass variant="tile"><GalleryPreview item={item} apps={snapshot.entries} /></Glass>
+                  <Glass variant="tile"><LivePreview item={item} apps={snapshot.entries} /></Glass>
                 </button>
                 <div className="preview-caption">
                   <span>{item.name}</span>

@@ -1,14 +1,25 @@
+import { useState } from 'react'
+import { Connections } from './Connections'
 import { AppIcon } from '../components/AppIcon'
 import { useDock } from '../components/useDock'
 
 export function Settings() {
   const { snapshot, error, run } = useDock()
+  const [tab, setTab] = useState(new URLSearchParams(location.search).get('tab') === 'connections' ? 'connections' : 'general')
+  const tabs = <nav className="settings-tabs" aria-label="Settings pages">
+    <button type="button" aria-current={tab === 'general'} onClick={() => setTab('general')}>General</button>
+    <button type="button" aria-current={tab === 'connections'} onClick={() => setTab('connections')}>Connections</button>
+  </nav>
   const pins = snapshot.entries.filter(app => app.pinned)
   const canImport = snapshot.windowsPinCount > 0
 
+  if (tab === 'connections') {
+    return <main className="settings"><h1>KULABAR Settings</h1>{tabs}<Connections /></main>
+  }
   return (
     <main className="settings">
       <h1>KULABAR Settings</h1>
+      {tabs}
       {error && <p className="settings-error" role="alert">{error}</p>}
       {snapshot.offerImport && (
         <section className="import-offer">

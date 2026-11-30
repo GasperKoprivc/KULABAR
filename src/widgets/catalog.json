@@ -1987,5 +1987,1203 @@
     "fields": {},
     "summary": "Compact previous, play / pause and next controls.",
     "tier": "T1"
+  },
+  {
+    "id": "crypto",
+    "name": "Crypto price",
+    "category": "Stocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "CoinGecko coin ID",
+        "kind": "text",
+        "initial": "bitcoin"
+      },
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T1",
+    "summary": "Current price and 24-hour change from CoinGecko."
+  },
+  {
+    "id": "crypto-chart",
+    "name": "Crypto chart",
+    "category": "Stocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "CoinGecko coin ID",
+        "kind": "text",
+        "initial": "bitcoin"
+      },
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T1",
+    "summary": "Seven-day CoinGecko price series."
+  },
+  {
+    "id": "currency",
+    "name": "Currency rate",
+    "category": "Stocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 3600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Base currency code",
+        "kind": "text",
+        "initial": "EUR"
+      },
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T1",
+    "summary": "Latest reference exchange rate from Frankfurter."
+  },
+  {
+    "id": "hacker-news",
+    "name": "Hacker News",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T1",
+    "summary": "Current top stories and scores."
+  },
+  {
+    "id": "rss",
+    "name": "RSS headlines",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Public feed URL",
+        "kind": "text",
+        "initial": "https://www.nasa.gov/news-release/feed/"
+      }
+    },
+    "tier": "T1",
+    "summary": "Recent headlines from a public RSS or Atom feed."
+  },
+  {
+    "id": "internet-status",
+    "name": "Internet status",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 90000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T1",
+    "summary": "Internet connectivity and response time from an HTTPS probe."
+  },
+  {
+    "id": "public-ip",
+    "name": "Public IP & tunnel",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T1",
+    "summary": "Public IP and a local tunnel-interface indicator."
+  },
+  {
+    "id": "github-public",
+    "name": "GitHub profile",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "GitHub username",
+        "kind": "text",
+        "initial": "octocat"
+      }
+    },
+    "tier": "T1",
+    "summary": "Public repositories and follower count."
+  },
+  {
+    "id": "docker",
+    "name": "Docker containers",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 90000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T1",
+    "summary": "Running local Docker Desktop containers."
+  },
+  {
+    "id": "npm-downloads",
+    "name": "npm downloads",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 3600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Package name",
+        "kind": "text",
+        "initial": "react"
+      }
+    },
+    "tier": "T1",
+    "summary": "Seven-day npm package download history."
+  },
+  {
+    "id": "pypi-downloads",
+    "name": "PyPI downloads",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 3600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Package name",
+        "kind": "text",
+        "initial": "requests"
+      }
+    },
+    "tier": "T1",
+    "summary": "Recent downloads from PyPI public statistics."
+  },
+  {
+    "id": "github-activity",
+    "name": "GitHub activity",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 600000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "GitHub username",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily contribution grid and current streak.",
+    "connection": "github"
+  },
+  {
+    "id": "github-overview",
+    "name": "GitHub overview",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Unread notifications, open PRs and starred repositories.",
+    "connection": "github"
+  },
+  {
+    "id": "github-notifications",
+    "name": "GitHub notifications",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Recent unread GitHub notifications.",
+    "connection": "github"
+  },
+  {
+    "id": "github-actions",
+    "name": "GitHub Actions",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Repository owner/name",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Recent workflow runs and outcomes.",
+    "connection": "github"
+  },
+  {
+    "id": "linear",
+    "name": "Linear assigned issues",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Active issues assigned to your Linear account.",
+    "connection": "linear"
+  },
+  {
+    "id": "supabase",
+    "name": "Supabase project",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Project reference",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Live project name and status.",
+    "connection": "supabase"
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel deployments",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Project ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Recent deploys for a Vercel project.",
+    "connection": "vercel"
+  },
+  {
+    "id": "netlify",
+    "name": "Netlify deployments",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Site ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Recent Netlify deployments.",
+    "connection": "netlify"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare Pages",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Account ID / project name",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Recent Pages deployments.",
+    "connection": "cloudflare"
+  },
+  {
+    "id": "sentry",
+    "name": "Sentry issues",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Organization / project slug",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Recent unresolved issues.",
+    "connection": "sentry"
+  },
+  {
+    "id": "uptime-monitor",
+    "name": "UptimeRobot",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Current uptime-monitor states.",
+    "connection": "uptimerobot"
+  },
+  {
+    "id": "wakatime",
+    "name": "WakaTime",
+    "category": "Developer",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Total coding time for the last seven days.",
+    "connection": "wakatime"
+  },
+  {
+    "id": "plausible",
+    "name": "Plausible",
+    "category": "Analytics",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Site ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily visitors, trend and change.",
+    "connection": "plausible"
+  },
+  {
+    "id": "dub",
+    "name": "Dub",
+    "category": "Analytics",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Link ID (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Link clicks, trend and change.",
+    "connection": "dub"
+  },
+  {
+    "id": "umami",
+    "name": "Umami",
+    "category": "Analytics",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Website ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Page views, trend and change.",
+    "connection": "umami"
+  },
+  {
+    "id": "ga4",
+    "name": "Google Analytics 4",
+    "category": "Analytics",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Numeric property ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Page and screen views by day.",
+    "connection": "google"
+  },
+  {
+    "id": "posthog",
+    "name": "PostHog",
+    "category": "Analytics",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Project ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily event volume and change.",
+    "connection": "posthog"
+  },
+  {
+    "id": "stripe",
+    "name": "Stripe revenue",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Revenue in the selected currency, with change over the previous 30 days.",
+    "connection": "stripe"
+  },
+  {
+    "id": "stripe-chart",
+    "name": "Stripe chart",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily revenue and 30-day trend in the selected currency.",
+    "connection": "stripe"
+  },
+  {
+    "id": "shopify",
+    "name": "Shopify revenue",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Revenue in the selected currency, with change over the previous 30 days.",
+    "connection": "shopify"
+  },
+  {
+    "id": "shopify-chart",
+    "name": "Shopify chart",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily revenue and 30-day trend in the selected currency.",
+    "connection": "shopify"
+  },
+  {
+    "id": "lemon",
+    "name": "Lemon Squeezy revenue",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      },
+      "reference": {
+        "label": "Store ID (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Revenue in the selected currency, with change over the previous 30 days.",
+    "connection": "lemon"
+  },
+  {
+    "id": "lemon-chart",
+    "name": "Lemon Squeezy chart",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      },
+      "reference": {
+        "label": "Store ID (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily revenue and 30-day trend in the selected currency.",
+    "connection": "lemon"
+  },
+  {
+    "id": "polar",
+    "name": "Polar revenue",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      },
+      "reference": {
+        "label": "Organization ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Revenue in the selected currency, with change over the previous 30 days.",
+    "connection": "polar"
+  },
+  {
+    "id": "polar-chart",
+    "name": "Polar chart",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      },
+      "reference": {
+        "label": "Organization ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily revenue and 30-day trend in the selected currency.",
+    "connection": "polar"
+  },
+  {
+    "id": "paddle",
+    "name": "Paddle revenue",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Revenue in the selected currency, with change over the previous 30 days.",
+    "connection": "paddle"
+  },
+  {
+    "id": "paddle-chart",
+    "name": "Paddle chart",
+    "category": "Finance",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "currency": {
+        "label": "Currency code",
+        "kind": "text",
+        "initial": "USD"
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily revenue and 30-day trend in the selected currency.",
+    "connection": "paddle"
+  },
+  {
+    "id": "stock",
+    "name": "Stock quote",
+    "category": "Stocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 7200000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Ticker",
+        "kind": "text",
+        "initial": "AAPL"
+      }
+    },
+    "tier": "T2",
+    "summary": "Latest daily close and historical trend.",
+    "connection": "alphavantage"
+  },
+  {
+    "id": "stocks-watchlist",
+    "name": "Stocks watchlist",
+    "category": "Stocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 7200000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Tickers separated by commas",
+        "kind": "text",
+        "initial": "AAPL,MSFT,NVDA"
+      }
+    },
+    "tier": "T2",
+    "summary": "Daily closes for up to five tickers.",
+    "connection": "alphavantage"
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube channel",
+    "category": "Social",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "YouTube channel ID",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Subscriber count from the YouTube Data API.",
+    "connection": "youtube"
+  },
+  {
+    "id": "twitch",
+    "name": "Twitch live",
+    "category": "Social",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Twitch username",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Live status and viewer count.",
+    "connection": "twitch"
+  },
+  {
+    "id": "gmail-unread",
+    "name": "Gmail unread",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Inbox unread count using a Gmail app password.",
+    "connection": "gmail-imap"
+  },
+  {
+    "id": "outlook-unread",
+    "name": "Outlook unread",
+    "category": "Online & Mail",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Inbox unread count from Microsoft Graph.",
+    "connection": "microsoft"
+  },
+  {
+    "id": "google-calendar",
+    "name": "Google Calendar",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "productivity",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Calendar ID (optional)",
+        "kind": "text",
+        "initial": "primary"
+      }
+    },
+    "tier": "T2",
+    "summary": "Upcoming events from your Google calendar.",
+    "connection": "google"
+  },
+  {
+    "id": "outlook-calendar",
+    "name": "Outlook Calendar",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "productivity",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {},
+    "tier": "T2",
+    "summary": "Upcoming events from Outlook.",
+    "connection": "microsoft"
+  },
+  {
+    "id": "todoist",
+    "name": "Todoist tasks",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "Project ID (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Open tasks from Todoist.",
+    "connection": "todoist"
+  },
+  {
+    "id": "ms-todo",
+    "name": "Microsoft To Do",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "integration"
+    ],
+    "view": "integration",
+    "refresh": 300000,
+    "flyout": true,
+    "fields": {
+      "reference": {
+        "label": "List ID (optional)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T2",
+    "summary": "Open tasks in a Microsoft To Do list.",
+    "connection": "microsoft"
   }
 ]

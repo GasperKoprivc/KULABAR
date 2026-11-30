@@ -1,6 +1,7 @@
 mod appbar;
 mod clipboard;
 mod config;
+mod connections;
 mod dock_apps;
 mod file_drop;
 mod icons;
@@ -15,19 +16,32 @@ use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller4;
 use windows::core::Interface;
 
-fn settings(app: &tauri::AppHandle) -> tauri::Result<()> {
+fn settings(app: &tauri::AppHandle, connections: bool) -> tauri::Result<()> {
+    let route = if connections {
+        "index.html?view=settings&tab=connections"
+    } else {
+        "index.html?view=settings"
+    };
     let window = match app.get_webview_window("settings") {
-        Some(window) => window,
-        None => WebviewWindowBuilder::new(
-            app,
-            "settings",
-            WebviewUrl::App("index.html?view=settings".into()),
-        )
-        .title("KULABAR Settings")
-        .inner_size(480.0, 340.0)
-        .min_inner_size(360.0, 250.0)
-        .center()
-        .build()?,
+        Some(window) => {
+            if connections {
+                let original = window.url()?;
+                if original.host().is_some()
+                    && original.query() != Some("view=settings&tab=connections")
+                {
+                    let mut target = original;
+                    target.set_query(Some("view=settings&tab=connections"));
+                    window.navigate(target)?;
+                }
+            }
+            window
+        }
+        None => WebviewWindowBuilder::new(app, "settings", WebviewUrl::App(route.into()))
+            .title("KULABAR Settings")
+            .inner_size(480.0, 340.0)
+            .min_inner_size(360.0, 250.0)
+            .center()
+            .build()?,
     };
     window.unminimize()?;
     window.show()?;
@@ -39,7 +53,7 @@ fn open_settings(app: tauri::AppHandle) -> Result<(), String> {
     // WebView IPC commands may run on the UI thread. Queue window creation outside IPC.
     let ui = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        if let Err(error) = settings(&ui) {
+        if let Err(error) = settings(&ui, false) {
             eprintln!("{error}");
         }
     });
@@ -130,6 +144,13 @@ pub fn run() {
             widgets::widget_layout,
             widgets::change_widgets,
             providers::widget_provider,
+            providers::integrations::test_connection,
+            providers::integrations::open_widget_link,
+            connections::list_connections,
+            connections::save_connection,
+            connections::remove_connection,
+            connections::connect_oauth,
+            widget_windows::open_connections,
             providers::media_control,
             productivity::timer_action,
             clipboard::clipboard_item,
@@ -154,6 +175,7 @@ pub fn run() {
             );
             let offer_import = dock.offer_import();
             app.manage(dock);
+            app.manage(connections::Connections::default());
             app.manage(widgets::WidgetLayout::load(
                 app.path().app_config_dir()?.join("widgets.json"),
             ));

@@ -22,6 +22,7 @@ export interface Manifest {
   view: string
   flyout: boolean
   summary: string
+  connection?: string
 }
 export interface Widget {
   key: number
