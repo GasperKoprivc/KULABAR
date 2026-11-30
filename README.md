@@ -39,6 +39,10 @@ Open the gallery with the grid button. Search by name or category, then click a 
 
 The layout and per-widget settings are saved in `widgets.json` alongside the pinned-app configuration. Widgets that offer a detail view open above the dock.
 
+### Clock and weather widgets
+
+World clocks use IANA time zone names such as `Europe/Ljubljana`. Choose a 12-hour or 24-hour clock per widget. Weather settings can search by city or accept coordinates directly. Forecast and air quality readings are cached for 10 minutes and a warning appears when the app falls back to the last saved reading. The moon tile estimates the phase locally.
+
 ## Phases
 
 - [x] 1 — project setup
@@ -46,7 +50,7 @@ The layout and per-widget settings are saved in `widgets.json` alongside the pin
 - [ ] 2b — Liquid Glass renderer
 - [x] 3 — pinned and running apps
 - [x] 4a — widget framework and gallery
-- [ ] 4b — clocks and weather
+- [x] 4b — clocks and weather
 - [ ] 4c — system and file widgets
 - [ ] 4d — media and productivity
 - [ ] 4e — connections

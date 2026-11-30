@@ -25,6 +25,7 @@ pub struct ProviderValue {
 enum Key {
     System,
     Weather(i32, i32),
+    Air(i32, i32),
 }
 
 fn timestamp() -> u64 {
@@ -46,6 +47,10 @@ impl Key {
         };
         match provider {
             "system" => Ok(Self::System),
+            "air-quality" => Ok(Self::Air(
+                coord("latitude", 90.0)?,
+                coord("longitude", 180.0)?,
+            )),
             "weather" => Ok(Self::Weather(
                 coord("latitude", 90.0)?,
                 coord("longitude", 180.0)?,
@@ -57,6 +62,7 @@ impl Key {
     fn file(&self, dir: &std::path::Path) -> Option<PathBuf> {
         match self {
             Self::Weather(lat, lon) => Some(dir.join(format!("weather-{lat}-{lon}.json"))),
+            Self::Air(lat, lon) => Some(dir.join(format!("air-{lat}-{lon}.json"))),
             Self::System => None,
         }
     }
@@ -64,7 +70,7 @@ impl Key {
     fn ttl(&self) -> Duration {
         match self {
             Self::System => Duration::from_millis(2_500),
-            Self::Weather(..) => Duration::from_secs(10 * 60),
+            Self::Weather(..) | Self::Air(..) => Duration::from_secs(10 * 60),
         }
     }
 }
@@ -147,6 +153,14 @@ impl Providers {
         }
 
         let result = match key {
+            Key::Air(lat, lon) => {
+                weather::air(
+                    &self.client,
+                    f64::from(lat) / 10_000.0,
+                    f64::from(lon) / 10_000.0,
+                )
+                .await
+            }
             Key::Weather(lat, lon) => {
                 weather::forecast(
                     &self.client,
@@ -198,4 +212,14 @@ pub async fn widget_provider(
     fields: Fields,
 ) -> Result<ProviderValue, String> {
     Ok(state.query(Key::from_request(&provider, &fields)?).await)
+}
+
+#[tauri::command]
+pub async fn search_weather_city(
+    state: State<'_, Providers>,
+    query: String,
+) -> Result<Vec<weather::Place>, String> {
+    weather::geocode(&state.client, &query)
+        .await
+        .map_err(str::to_owned)
 }
