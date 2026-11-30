@@ -123,5 +123,814 @@
       }
     },
     "tier": "T1"
+  },
+  {
+    "id": "flip-clock",
+    "name": "Flip clock",
+    "category": "Clocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Flip-panel time display.",
+    "fields": {
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "segment-clock",
+    "name": "Segment clock",
+    "category": "Clocks",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Segment-style time display.",
+    "fields": {
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "analog-classic",
+    "name": "Analog classic",
+    "category": "Clocks",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Local or international analog clock.",
+    "fields": {
+      "zone": {
+        "label": "IANA time zone (empty for local)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "analog-dark",
+    "name": "Analog dark",
+    "category": "Clocks",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Local or international analog clock.",
+    "fields": {
+      "zone": {
+        "label": "IANA time zone (empty for local)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "analog-minimal",
+    "name": "Analog minimal",
+    "category": "Clocks",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Local or international analog clock.",
+    "fields": {
+      "zone": {
+        "label": "IANA time zone (empty for local)",
+        "kind": "text",
+        "initial": ""
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "world-clock-list",
+    "name": "World clock list",
+    "category": "Clocks",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Times across multiple cities.",
+    "fields": {
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      },
+      "zones": {
+        "label": "IANA zones, one per line",
+        "kind": "textarea",
+        "initial": "Europe/Ljubljana\nAmerica/New_York\nAsia/Tokyo"
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "world-clock-dials",
+    "name": "World clock dials",
+    "category": "Clocks",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Three side-by-side time zones.",
+    "fields": {
+      "zones": {
+        "label": "IANA zones, one per line",
+        "kind": "textarea",
+        "initial": "Europe/Ljubljana\nEurope/London\nAsia/Tokyo"
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "world-time",
+    "name": "World time",
+    "category": "Clocks",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Time and UTC offset in a selected city.",
+    "fields": {
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      },
+      "zone": {
+        "label": "IANA time zone",
+        "kind": "text",
+        "initial": "Europe/Ljubljana"
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "day-number",
+    "name": "Day number",
+    "category": "Clocks",
+    "sizes": [
+      1,
+      2
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Today’s day of the month.",
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "date",
+    "name": "Date",
+    "category": "Clocks",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Today’s weekday and calendar date.",
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "day-progress",
+    "name": "Day progress",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Elapsed hours today.",
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "month-progress",
+    "name": "Month progress",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Elapsed days of the current month.",
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "year-progress",
+    "name": "Year progress",
+    "category": "Productivity",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "clock",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Elapsed weeks of the current year.",
+    "fields": {},
+    "tier": "T1"
+  },
+  {
+    "id": "today",
+    "name": "Today",
+    "category": "Clocks",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "The local date, time and current temperature.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      },
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "clock-weather",
+    "name": "Clock & weather",
+    "category": "Clocks",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Local time and weather in one tile.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      },
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-forecast",
+    "name": "Today & forecast",
+    "category": "Weather",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Today and the next days of weather.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-compact",
+    "name": "Compact weather",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Current temperature and conditions.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-hourly",
+    "name": "Hourly weather",
+    "category": "Weather",
+    "sizes": [
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Temperature and conditions over the next hours.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      },
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-air-quality",
+    "name": "Air quality",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "air-quality"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Air quality index and particles.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      },
+      "aqi": {
+        "label": "AQI scale",
+        "kind": "select",
+        "initial": "European",
+        "options": [
+          "European",
+          "US"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-uv",
+    "name": "UV index",
+    "category": "Weather",
+    "sizes": [
+      1,
+      2,
+      3
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Today's forecast UV maximum.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-sun",
+    "name": "Sunrise & sunset",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3,
+      4
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Local sunrise and sunset for the selected place.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      },
+      "format": {
+        "label": "Clock format",
+        "kind": "select",
+        "initial": "System",
+        "options": [
+          "System",
+          "24-hour",
+          "12-hour"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-wind",
+    "name": "Wind",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "weather"
+    ],
+    "view": "weather",
+    "refresh": 600000,
+    "flyout": true,
+    "summary": "Current wind speed and direction.",
+    "fields": {
+      "city": {
+        "label": "Location",
+        "kind": "text",
+        "initial": "Ljubljana"
+      },
+      "latitude": {
+        "label": "Latitude",
+        "kind": "number",
+        "initial": 46.0569,
+        "min": -90,
+        "max": 90
+      },
+      "longitude": {
+        "label": "Longitude",
+        "kind": "number",
+        "initial": 14.5058,
+        "min": -180,
+        "max": 180
+      },
+      "unit": {
+        "label": "Temperature",
+        "kind": "select",
+        "initial": "C",
+        "options": [
+          "C",
+          "F"
+        ]
+      }
+    },
+    "tier": "T1"
+  },
+  {
+    "id": "weather-moon",
+    "name": "Moon phase",
+    "category": "Weather",
+    "sizes": [
+      2,
+      3
+    ],
+    "providers": [
+      "clock"
+    ],
+    "view": "weather",
+    "refresh": 0,
+    "flyout": true,
+    "summary": "Approximate lunar phase and illumination.",
+    "fields": {},
+    "tier": "T1"
   }
 ]

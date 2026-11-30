@@ -121,3 +121,58 @@
   .dock[data-editing="true"] .dock-widget:not([data-moving="true"]) { animation: none; }
   .glass-tile, .dock-widget-hit, .ring-progress { transition: none !important; }
 }
+
+.clock-digits {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  gap: 2px; white-space: nowrap; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.clock-digits span[data-digit="true"] {
+  position: relative; padding: 2px 2px 3px; border-radius: 4px; font-size: 15px; font-weight: 700;
+  color: #f3f9ff; background: linear-gradient(#3a4966 49%,#202a40 51%); box-shadow: inset 0 1px #d3ebff32;
+  animation: digit-flip 220ms ease-out;
+}
+@keyframes digit-flip { from { transform: perspective(30px) rotateX(-42deg); opacity: .6; } }
+.segment-digit { width: 12px; height: 23px; flex: 0 1 auto; }
+.segment-digit polyline { stroke: #9bdaff22; fill: none; stroke-width: 2; stroke-linejoin: round; }
+.segment-digit polyline[data-lit="true"] { stroke: #b3e9ff; filter: drop-shadow(0 0 2px #8de1ff78); }
+.clock-dial-only { display: grid; place-items: center; height: 100%; }
+.analog-dial { width: 37px; height: 37px; overflow: visible; }
+.dial-face { fill: #edf5fc; stroke: #b5c9dc; stroke-width: .8; }
+.dial-dark .dial-face { fill: #1d2d48; stroke: #b3cdee65; }
+.dial-minimal .dial-face { fill: #6585a325; stroke: #a6c9e667; }
+.dial-mark { stroke: #0b2342aa; stroke-width: .9; stroke-linecap: round; }
+.dial-hour, .dial-minute { stroke: #162743; stroke-width: 1.6; stroke-linecap: round; }
+.dial-dark line, .dial-minimal line { stroke: #e2f4ff; }
+.dial-second, .dial-dark .dial-second, .dial-minimal .dial-second { stroke: #ed7e58; stroke-width: .75; }
+.dial-dark :last-child, .dial-minimal :last-child { fill: #edf6ff; }
+.world-zones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 100%; align-items: center; gap: 3px; padding: 0 4px; }
+.world-zones > div { display: grid; justify-items: center; gap: 1px; min-width: 0; }
+.world-zones small, .world-zones strong { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.world-zones small { font-size: 8px; color: #c7deef; }
+.world-zones strong { font-size: 9px; }
+.world-zones .analog-dial { width: 26px; height: 26px; }
+.widget-flyout .clock-dial-only { min-height: 135px; }
+.widget-flyout .clock-dial-only .analog-dial { width: 105px; height: 105px; }
+.widget-flyout .world-zones { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; gap: 10px; }
+.widget-flyout .world-zones small, .widget-flyout .world-zones strong { font-size: 12px; }
+.widget-flyout .world-zones .analog-dial { width: 45px; height: 45px; }
+.calendar-number { text-align: center; }
+.progress-grid { width: 100%; height: 100%; display: grid; align-content: center; gap: 3px; padding: 3px 7px; }
+.progress-grid > div:last-child { display: flex; justify-content: space-between; font-size: 9px; color: #cbe0f1; }
+.progress-dots { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; align-content: center; }
+.progress-dots i { height: 3px; border-radius: 3px; background: #94bad23e; }
+.progress-dots i[data-complete="true"] { background: #9ce2ff; }
+.progress-dots[data-detailed="true"] i { height: 9px; }
+.forecast-grid { position: relative; display: flex; gap: 3px; align-items: center; justify-content: space-evenly; height: 100%; }
+.forecast-grid > div { display: grid; justify-items: center; color: #e6f6ff; gap: 0; min-width: 0; }
+.forecast-grid small { color: #b9d3e8; font-size: 8px; white-space: nowrap; }
+.forecast-grid strong { font-size: 10px; }
+.forecast-grid > div > span { color: #ffe2a8; font-size: 12px; line-height: 12px; }
+.forecast-grid[data-expanded="true"] { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px 4px; height: auto; }
+.forecast-grid[data-expanded="true"] small { font-size: 11px; }
+.forecast-grid[data-expanded="true"] strong { font-size: 14px; }
+.weather-location { display: grid; gap: 7px; border-bottom: 1px solid #8aabc33a; padding-bottom: 9px; }
+.weather-location > p { font-size: 12px; margin: 0; color: #c5ddf1; }
+.weather-location ul { display: grid; list-style: none; padding: 0; margin: 0; gap: 3px; }
+.weather-location li button { width: 100%; text-align: left; padding: 5px 8px; border: 1px solid #9bc6e440; background: #193655; border-radius: 6px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .clock-digits span[data-digit="true"] { animation: none; } }

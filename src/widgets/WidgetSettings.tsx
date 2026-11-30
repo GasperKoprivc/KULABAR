@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Fields, Manifest, Widget } from './registry'
 import type { Change } from './useLayout'
+import { WeatherLocation } from './WeatherLocation'
 
 export function WidgetSettings({ widget, manifest, change, close }: {
   widget: Widget; manifest: Manifest; change: (change: Change) => Promise<boolean>; close: () => void
@@ -20,6 +21,8 @@ export function WidgetSettings({ widget, manifest, change, close }: {
         {manifest.sizes.map(size => <option value={size} key={size}>{size} × 1</option>)}
       </select>
     </label>
+    {'city' in manifest.fields && 'latitude' in manifest.fields && <WeatherLocation draft={draft} select={place =>
+      setDraft(fields => ({ ...fields, city: place.name, latitude: place.latitude, longitude: place.longitude }))} />}
     {Object.entries(manifest.fields).map(([key, field]) => {
       const value = draft[key] ?? field.initial
       const update = (value: Fields[string]) => setDraft(current => ({ ...current, [key]: value }))
@@ -33,7 +36,7 @@ export function WidgetSettings({ widget, manifest, change, close }: {
         ) : field.kind === 'textarea' ? (
           <textarea rows={3} maxLength={32768} value={String(value)} onChange={event => update(event.target.value)} />
         ) : (
-          <input required type={field.kind} min={field.min} max={field.max} step="any"
+          <input required={field.kind === 'number'} type={field.kind} min={field.min} max={field.max} step="any"
             value={String(value)} onChange={event => update(field.kind === 'number' && event.target.value ? event.target.valueAsNumber : event.target.value)} />
         )}
       </label>
