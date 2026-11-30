@@ -61,6 +61,12 @@ Google supports a desktop OAuth client. Enable the Calendar and Analytics Data A
 
 Stock prices show the latest available daily close. Revenue widgets compare two 30-day windows in the selected currency. If a service returns more orders than the widget reads per refresh, the widget labels its total as partial.
 
+### Catalog and AI usage
+
+The gallery contains 136 widgets across 13 categories. The Rust registry test requires at least 120 unique widgets and checks preview coverage, allowed sizes and integration routing. See [AI usage widget behavior](docs/ai-usage.md) for the supported data sources and manual modes.
+
+Codex App Server access is opt-in per widget. The other subscription usage meters accept manually entered values. Instagram, TikTok and X use their official APIs and require a user token with the relevant account permissions. OpenRouter credit balance requires a management key.
+
 ## Phases
 
 - [x] 1 — project setup
@@ -72,7 +78,7 @@ Stock prices show the latest available daily close. Revenue widgets compare two 
 - [x] 4c — system and file widgets
 - [x] 4d — media and productivity
 - [x] 4e — connections
-- [ ] 4f — AI widgets and catalog completion
+- [x] 4f — AI widgets and catalog completion
 - [ ] 5 — customization
 - [ ] 6 — startup
 - [ ] 7 — release

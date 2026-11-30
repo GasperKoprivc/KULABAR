@@ -359,6 +359,60 @@ pub async fn read(
                 "Coding · last 7 days",
             ))
         }
+        "instagram-followers" => {
+            let id = field(fields, "reference")?;
+            let url = endpoint("https://graph.instagram.com/v27.0/", &[id])?;
+            let data = api
+                .data(
+                    client
+                        .get(url)
+                        .bearer_auth(secret)
+                        .query(&[("fields", "username,followers_count")]),
+                )
+                .await?;
+            Ok(metric(
+                number(&data["followers_count"]).ok_or(INVALID)?,
+                format!("@{} · followers", string(&data["username"])),
+            ))
+        }
+        "tiktok-followers" => {
+            let data = api
+                .data(
+                    bearer("https://open.tiktokapis.com/v2/user/info/")
+                        .query(&[("fields", "display_name,follower_count")]),
+                )
+                .await?;
+            let user = &data["data"]["user"];
+            Ok(metric(
+                number(&user["follower_count"])
+                    .ok_or("The TikTok token needs the user.info.stats scope.")?,
+                format!("{} · followers", string(&user["display_name"])),
+            ))
+        }
+        "x-followers" => {
+            let data = api
+                .data(
+                    bearer("https://api.x.com/2/users/me")
+                        .query(&[("user.fields", "public_metrics")]),
+                )
+                .await?;
+            let user = &data["data"];
+            Ok(metric(
+                number(&user["public_metrics"]["followers_count"]).ok_or(INVALID)?,
+                format!("@{} · followers", string(&user["username"])),
+            ))
+        }
+        "api-credits" => {
+            let data = api
+                .data(bearer("https://openrouter.ai/api/v1/credits"))
+                .await?;
+            let total = number(&data["data"]["total_credits"]).ok_or(INVALID)?;
+            let used = number(&data["data"]["total_usage"]).ok_or(INVALID)?;
+            Ok(
+                json!({"value":total-used,"currency":"USD","label":"OpenRouter credits",
+                "metrics":[{"name":"Purchased","value":total},{"name":"Used","value":used}]}),
+            )
+        }
         "youtube" => {
             let channel = field(fields, "reference")?;
             let data = api
