@@ -14,10 +14,20 @@ npm run tauri build
 
 The release executable is in `src-tauri/target/release/`. Installers are in `src-tauri/target/release/bundle/`.
 
+## Try the dock
+
+1. Start `kulabar.exe`. The dock appears above the bottom edge and Windows switches its taskbar to auto-hide.
+2. Maximize a window. Its bottom edge should stop above the dock.
+3. Start `kulabar.exe` again to open KULABAR Settings. Use **Quit and restore taskbar** there to exit.
+4. To exercise crash recovery, end the main dock process. Its independent watchdog restores the previous Windows taskbar state and removes the dock's reservation.
+5. For manual recovery, run `.\kulabar.exe --restore-taskbar` from PowerShell. If the dock is running, it closes first so it cannot reapply auto-hide.
+
+The dock uses acrylic in this phase. Per-monitor DPI changes and Explorer's `TaskbarCreated` broadcast trigger repositioning and registration.
+
 ## Phases
 
 - [x] 1 — project setup
-- [ ] 2 — acrylic floating bar
+- [x] 2 — acrylic floating bar
 - [ ] 2b — Liquid Glass renderer
 - [ ] 3 — pinned and running apps
 - [ ] 4a — widget framework and gallery

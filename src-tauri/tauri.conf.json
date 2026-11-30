@@ -12,20 +12,31 @@
   "app": {
     "windows": [
       {
+        "skipTaskbar": true,
+        "focus": false,
+        "maximizable": false,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "transparent": true,
+        "height": 56,
+        "shadow": false,
+        "visible": false,
         "title": "KULABAR",
-        "width": 800,
-        "height": 600,
-        "resizable": true,
-        "fullscreen": false
+        "minimizable": false,
+        "resizable": false,
+        "width": 320,
+        "label": "main"
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self'; img-src 'self' data:"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
