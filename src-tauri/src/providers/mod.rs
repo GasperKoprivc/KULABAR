@@ -1,5 +1,8 @@
+mod calendar;
 mod controls;
 mod gpu;
+mod media;
+mod spectrum;
 mod system;
 mod weather;
 
@@ -13,7 +16,7 @@ use std::{
     sync::{Arc, Mutex},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use tauri::State;
+use tauri::{Manager, State};
 use tokio::sync::Mutex as AsyncMutex;
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -59,6 +62,18 @@ impl Key {
                 coord("latitude", 90.0)?,
                 coord("longitude", 180.0)?,
             )),
+            "calendar" => {
+                let path = fields
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim();
+                if path.len() > 4096 {
+                    return Err("The calendar path is too long.".into());
+                }
+                Ok(Self::Local(provider.into(), path.into()))
+            }
+            "media" | "spectrum" => Ok(Self::Local(provider.into(), String::new())),
             "ping" => {
                 let target = fields
                     .get("target")
@@ -88,6 +103,8 @@ impl Key {
     fn ttl(&self) -> Duration {
         match self {
             Self::System => Duration::from_millis(2_500),
+            Self::Local(kind, _) if kind == "spectrum" => Duration::from_millis(240),
+            Self::Local(kind, _) if kind == "media" => Duration::from_millis(1600),
             Self::Local(kind, _) => Duration::from_secs(match kind.as_str() {
                 "network" | "language" | "audio" => 3,
                 "processes" | "radios" | "theme" | "gpu" => 6,
@@ -195,9 +212,14 @@ impl Providers {
                 .await
             }
             Key::Local(kind, argument) => {
-                tauri::async_runtime::spawn_blocking(move || system::read(&kind, &argument))
-                    .await
-                    .unwrap_or(Err(system::UNAVAILABLE))
+                tauri::async_runtime::spawn_blocking(move || match kind.as_str() {
+                    "calendar" => calendar::read(&argument),
+                    "media" => media::read(),
+                    "spectrum" => spectrum::read(),
+                    _ => system::read(&kind, &argument),
+                })
+                .await
+                .unwrap_or(Err(system::UNAVAILABLE))
             }
             Key::System => {
                 let system = self.system.clone();
@@ -237,10 +259,40 @@ impl Providers {
 
 #[tauri::command]
 pub async fn widget_provider(
+    app: tauri::AppHandle,
     state: State<'_, Providers>,
     provider: String,
     fields: Fields,
 ) -> Result<ProviderValue, String> {
+    let immediate = match provider.as_str() {
+        "timer-state" => {
+            let key = fields
+                .get("key")
+                .and_then(Value::as_u64)
+                .and_then(|key| u32::try_from(key).ok())
+                .ok_or("Invalid timer.")?;
+            app.state::<crate::widgets::WidgetLayout>().item(key)?;
+            let timer = app
+                .state::<crate::productivity::Productivity>()
+                .timer(key)
+                .map_err(str::to_owned)?;
+            Some(serde_json::to_value(timer).map_err(|_| "This timer is unavailable.")?)
+        }
+        "screen-time" => Some(
+            app.state::<crate::productivity::Productivity>()
+                .screen_time()
+                .map_err(str::to_owned)?,
+        ),
+        "clipboard" => Some(crate::clipboard::snapshot()),
+        _ => None,
+    };
+    if let Some(data) = immediate {
+        return Ok(ProviderValue {
+            data: Some(data),
+            updated: Some(timestamp()),
+            warning: None,
+        });
+    }
     Ok(state.query(Key::from_request(&provider, &fields)?).await)
 }
 
@@ -313,6 +365,31 @@ pub async fn widget_system_action(
         if let Some(entry) = entry {
             entry.lock().await.retry = None;
         }
+    }
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn media_control(
+    window: tauri::WebviewWindow,
+    state: State<'_, Providers>,
+    action: String,
+) -> Result<Value, String> {
+    if !matches!(window.label(), "main" | "widget-flyout") {
+        return Err("Media controls belong on the dock.".into());
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || media::control(&action))
+        .await
+        .map_err(|_| "The media action failed.")?
+        .map_err(str::to_owned)?;
+    let entry = state
+        .cache
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get(&Key::Local("media".into(), String::new()))
+        .cloned();
+    if let Some(entry) = entry {
+        entry.lock().await.retry = None;
     }
     Ok(result)
 }

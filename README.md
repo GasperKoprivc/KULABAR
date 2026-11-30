@@ -47,6 +47,12 @@ World clocks use IANA time zone names such as `Europe/Ljubljana`. Choose a 12-ho
 
 System widgets use Windows counters and Shell data. Available controls depend on the installed hardware and Windows permissions. Wi-Fi and Bluetooth use the Windows radio API, while airplane mode, hotspot, output device selection and safe eject open the corresponding Windows controls. GPU monitoring uses NVML when available and falls back to Windows performance counters. CPU temperature requires LibreHardwareMonitor. The experimental tray is omitted.
 
+### Media and productivity
+
+KULABAR reads media sessions exposed to Windows by your player. The audio visualizer samples the current output with WASAPI loopback only while it has an active subscriber. Timers store absolute deadlines in a local SQLite database and display a completed state independently of toast delivery. Screen time tracks foreground apps when its widget is on the bar and lives in the same local database.
+
+For the calendar widgets, enter the local path to an `.ics` file. Recurrences use RRULE and EXDATE. Clipboard history requires explicit opt-in in its widget settings and is cleared at app exit. It honors Windows clipboard exclusions and does not read the clipboard while disabled.
+
 ## Phases
 
 - [x] 1 — project setup
@@ -56,7 +62,7 @@ System widgets use Windows counters and Shell data. Available controls depend on
 - [x] 4a — widget framework and gallery
 - [x] 4b — clocks and weather
 - [x] 4c — system and file widgets
-- [ ] 4d — media and productivity
+- [x] 4d — media and productivity
 - [ ] 4e — connections
 - [ ] 4f — AI widgets and catalog completion
 - [ ] 5 — customization

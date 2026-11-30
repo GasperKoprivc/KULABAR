@@ -1,8 +1,10 @@
 mod appbar;
+mod clipboard;
 mod config;
 mod dock_apps;
 mod file_drop;
 mod icons;
+mod productivity;
 mod providers;
 mod taskbar_recovery;
 mod widget_windows;
@@ -65,6 +67,9 @@ fn size_bar(window: WebviewWindow, width: u32) -> Result<(), String> {
 
 #[tauri::command]
 fn quit(app: tauri::AppHandle) {
+    if let Some(state) = app.try_state::<productivity::Productivity>() {
+        state.enable_screen_time(false);
+    }
     app.exit(0);
 }
 
@@ -109,6 +114,7 @@ pub fn run() {
             let _ = open_settings(app.clone());
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             size_bar,
             open_settings,
@@ -124,6 +130,9 @@ pub fn run() {
             widgets::widget_layout,
             widgets::change_widgets,
             providers::widget_provider,
+            providers::media_control,
+            productivity::timer_action,
+            clipboard::clipboard_item,
             providers::widget_system_action,
             providers::search_weather_city,
             widget_windows::open_gallery,
@@ -152,6 +161,13 @@ pub fn run() {
                 app.path().app_cache_dir()?.join("providers"),
             )?);
             let handle = app.handle().clone();
+            app.manage(productivity::Productivity::open(
+                &app.path().app_config_dir()?.join("productivity.sqlite3"),
+            )?);
+            app.state::<widgets::WidgetLayout>()
+                .sync_services(app.handle());
+            clipboard::attach(hwnd);
+            productivity::watch(app.handle().clone());
             let dock_hwnd = hwnd.0 as isize;
             bar.with_webview(move |view| {
                 if let Ok(controller) = view.controller().cast::<ICoreWebView2Controller4>() {
@@ -164,6 +180,14 @@ pub fn run() {
             })?;
             let handle = app.handle().clone();
             windows_list::watch(hwnd.0 as isize, move |running| {
+                let focused = running
+                    .iter()
+                    .find(|group| group.focused)
+                    .and_then(|group| group.path.file_stem())
+                    .map(|name| name.to_string_lossy().into_owned());
+                handle
+                    .state::<productivity::Productivity>()
+                    .foreground(focused);
                 handle
                     .state::<dock_apps::DockApps>()
                     .update_running(&handle, running);
@@ -175,6 +199,12 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                if let Some(state) = window
+                    .app_handle()
+                    .try_state::<productivity::Productivity>()
+                {
+                    state.enable_screen_time(false);
+                }
                 window.app_handle().exit(0);
             }
         })

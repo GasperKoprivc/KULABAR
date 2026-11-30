@@ -15,8 +15,8 @@ use windows::{
             },
             WindowsAndMessaging::{
                 GetWindowRect, HWND_TOPMOST, PostMessageW, RegisterWindowMessageW, SWP_NOACTIVATE,
-                SetWindowPos, WA_INACTIVE, WM_ACTIVATE, WM_APP, WM_DESTROY, WM_DISPLAYCHANGE,
-                WM_DPICHANGED, WM_NCDESTROY,
+                SetWindowPos, WA_INACTIVE, WM_ACTIVATE, WM_APP, WM_CLIPBOARDUPDATE, WM_DESTROY,
+                WM_DISPLAYCHANGE, WM_DPICHANGED, WM_NCDESTROY,
             },
         },
     },
@@ -205,7 +205,11 @@ unsafe extern "system" fn window_proc(
             data.lParam = LPARAM((wparam.0 & 0xFFFF != WA_INACTIVE as usize) as isize);
             shell_message(ABM_ACTIVATE, &mut data);
         }
-        WM_DESTROY => crate::file_drop::detach(hwnd),
+        WM_CLIPBOARDUPDATE => crate::clipboard::receive(hwnd),
+        WM_DESTROY => {
+            crate::clipboard::detach(hwnd);
+            crate::file_drop::detach(hwnd);
+        }
         WM_NCDESTROY => {
             unregister(hwnd);
             let _ = unsafe { RemoveWindowSubclass(hwnd, Some(window_proc), SUBCLASS_ID) };
