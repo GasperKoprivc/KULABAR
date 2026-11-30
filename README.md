@@ -33,13 +33,19 @@ The dock uses acrylic in this phase. Per-monitor DPI changes and Explorer's `Tas
 - Drag pinned icons within their group to change their saved order. Unpinned running groups can be reordered for the current session.
 - Pins and their order are saved in `%APPDATA%\com.gasperkoprivc.kulabar\settings.json`. Cached icons are stored separately.
 
+## Widgets
+
+Open the gallery with the grid button. Search by name or category, then click a preview or drag it on to the dock. Use the pencil to edit the dock. While editing, the minus removes the widget and the grip reorders it. Focus the grip and use Left or Right to reorder from the keyboard. The gear opens the selected widget's settings and sizes.
+
+The layout and per-widget settings are saved in `widgets.json` alongside the pinned-app configuration. Widgets that offer a detail view open above the dock.
+
 ## Phases
 
 - [x] 1 — project setup
 - [x] 2 — acrylic floating bar
 - [ ] 2b — Liquid Glass renderer
 - [x] 3 — pinned and running apps
-- [ ] 4a — widget framework and gallery
+- [x] 4a — widget framework and gallery
 - [ ] 4b — clocks and weather
 - [ ] 4c — system and file widgets
 - [ ] 4d — media and productivity

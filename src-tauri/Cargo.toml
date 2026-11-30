@@ -30,6 +30,9 @@ png = "0.18"
 webview2-com = "0.39"
 windows-core = "0.62"
 window-vibrancy = "0.8"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "native-tls"] }
+sysinfo = { version = "0.38", default-features = false, features = ["system", "disk", "network"] }
+tokio = { version = "1", features = ["sync", "time"] }
 
 [dependencies.windows]
 version = "0.62"

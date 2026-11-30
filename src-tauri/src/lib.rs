@@ -3,7 +3,10 @@ mod config;
 mod dock_apps;
 mod file_drop;
 mod icons;
+mod providers;
 mod taskbar_recovery;
+mod widget_windows;
+mod widgets;
 mod windows_list;
 
 use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
@@ -33,12 +36,12 @@ fn settings(app: &tauri::AppHandle) -> tauri::Result<()> {
 fn open_settings(app: tauri::AppHandle) -> Result<(), String> {
     // WebView IPC commands may run on the UI thread. Queue window creation outside IPC.
     let ui = app.clone();
-    app.run_on_main_thread(move || {
+    tauri::async_runtime::spawn_blocking(move || {
         if let Err(error) = settings(&ui) {
             eprintln!("{error}");
         }
-    })
-    .map_err(|error| error.to_string())
+    });
+    Ok(())
 }
 
 #[tauri::command]
@@ -118,6 +121,13 @@ pub fn run() {
             dock_apps::reorder_apps,
             dock_apps::activate_app,
             dock_apps::app_menu,
+            widgets::widget_layout,
+            widgets::change_widgets,
+            providers::widget_provider,
+            widget_windows::open_gallery,
+            widget_windows::open_widget_flyout,
+            widget_windows::hide_widget_flyout,
+            widget_windows::drop_gallery_widget,
         ])
         .setup(|app| {
             let bar = app
@@ -133,6 +143,12 @@ pub fn run() {
             );
             let offer_import = dock.offer_import();
             app.manage(dock);
+            app.manage(widgets::WidgetLayout::load(
+                app.path().app_config_dir()?.join("widgets.json"),
+            ));
+            app.manage(providers::Providers::new(
+                app.path().app_cache_dir()?.join("providers"),
+            )?);
             let handle = app.handle().clone();
             let dock_hwnd = hwnd.0 as isize;
             bar.with_webview(move |view| {

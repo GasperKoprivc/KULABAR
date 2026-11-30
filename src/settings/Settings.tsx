@@ -41,6 +41,11 @@ export function Settings() {
         )}
       </section>
       <section>
+        <h2>Widgets</h2>
+        <p>Choose widgets, arrange the bar and adjust individual widget settings.</p>
+        <button type="button" onClick={() => run('open_gallery')}>Open widget gallery</button>
+      </section>
+      <section>
         <h2>Windows taskbar</h2>
         <p>Exit KULABAR to restore your previous taskbar behavior.</p>
         <button type="button" onClick={() => run('quit')}>Quit and restore taskbar</button>

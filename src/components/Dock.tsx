@@ -3,14 +3,23 @@ import type { MouseEvent, PointerEvent } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { AppIcon } from './AppIcon'
-import { Clock } from './Clock'
+import { Glass } from '../glass/Glass'
+import { widgetManifest } from '../widgets/registry'
+import type { Widget } from '../widgets/registry'
+import { useLayout } from '../widgets/useLayout'
+import { WidgetContent } from '../widgets/WidgetContent'
 import { useDock } from './useDock'
 import type { DockEntry } from './useDock'
 
 type Drag = { id: string; x: number; y: number; moved: boolean }
 
 export function Dock() {
-  const { snapshot, error, setError, run } = useDock()
+  const { snapshot, error: appError, setError, run } = useDock()
+  const { layout, error: layoutError, setError: setLayoutError, change } = useLayout()
+  const error = appError || layoutError
+  const widgetDrag = useRef<number | null>(null)
+  const [movingWidget, setMovingWidget] = useState(0)
+  const [targetWidget, setTargetWidget] = useState(0)
   const dock = useRef<HTMLElement>(null)
   const icons = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
@@ -146,22 +155,91 @@ export function Dock() {
     )
   }
 
-  const pinned = snapshot.entries.filter(app => app.pinned)
-  const running = snapshot.entries.filter(app => !app.pinned)
+  function findWidgetTarget(event: PointerEvent) {
+    return document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-widget-key]')
+  }
+
+  function endWidgetDrag(event: PointerEvent) {
+    const key = widgetDrag.current
+    const over = findWidgetTarget(event)
+    widgetDrag.current = null
+    setMovingWidget(0)
+    setTargetWidget(0)
+    if (key === null || !over) return
+    const bounds = over.getBoundingClientRect()
+    const target = Number(over.dataset.widgetKey)
+    if (key === target) return
+    const index = layout.items.findIndex(item => item.key === target)
+    const before = event.clientX < bounds.left + bounds.width / 2 ? target : layout.items[index + 1]?.key
+    void change({ type: 'move', key, before })
+  }
+
+  function renderWidget(widget: Widget) {
+    const manifest = widgetManifest(widget.id)
+    if (!manifest) return null
+    const apps = manifest.view === 'apps'
+      ? snapshot.entries.filter(app => app.pinned === (widget.id === 'pinned-apps')) : undefined
+    if (apps && !apps.length && !layout.editing) return null
+    const block = <Glass variant="tile"><WidgetContent manifest={manifest} fields={widget.fields} /></Glass>
+    return (
+      <div className="dock-widget" key={widget.key} data-size={widget.size} data-widget-key={widget.key}
+        data-app-group={Boolean(apps)} data-moving={movingWidget === widget.key}
+        data-target={targetWidget === widget.key && targetWidget !== movingWidget}>
+        {apps ? apps.length ? <div className="app-group" role="group" aria-label={manifest.name} inert={layout.editing}>{apps.map(appButton)}</div>
+          : <div className="dock-empty-apps">{manifest.name}</div>
+          : manifest.flyout && !layout.editing ? (
+            <button className="dock-widget-hit" type="button" title={manifest.name} aria-label={`Open ${manifest.name}`}
+              onClick={event => {
+                const box = event.currentTarget.getBoundingClientRect()
+                run('open_widget_flyout', { key: widget.key, anchor: Math.round(box.left + box.width / 2) })
+              }}>{block}</button>
+          ) : block}
+        {layout.editing && <div className="widget-edit-actions">
+          <button type="button" className="widget-remove" title="Remove" aria-label={`Remove ${manifest.name}`}
+            onClick={() => void change({ type: 'remove', key: widget.key })}>−</button>
+          <button type="button" className="widget-move" title="Drag to reorder. Use Left or Right with the keyboard."
+            aria-label={`Move ${manifest.name}`}
+            onPointerDown={event => {
+              if (event.button !== 0) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              widgetDrag.current = widget.key
+              setMovingWidget(widget.key)
+            }}
+            onPointerMove={event => { if (widgetDrag.current !== null) setTargetWidget(Number(findWidgetTarget(event)?.dataset.widgetKey ?? 0)) }}
+            onPointerUp={endWidgetDrag}
+            onPointerCancel={() => { widgetDrag.current = null; setMovingWidget(0); setTargetWidget(0) }}
+            onKeyDown={event => {
+              const index = layout.items.findIndex(item => item.key === widget.key)
+              if (event.key === 'ArrowLeft' && index > 0) {
+                event.preventDefault()
+                void change({ type: 'move', key: widget.key, before: layout.items[index - 1].key })
+              }
+              if (event.key === 'ArrowRight' && index < layout.items.length - 1) {
+                event.preventDefault()
+                void change({ type: 'move', key: widget.key, before: layout.items[index + 2]?.key })
+              }
+            }}>⠿</button>
+          <button type="button" title="Widget settings" aria-label={`Configure ${manifest.name}`}
+            onClick={() => run('open_gallery', { key: widget.key })}>⚙</button>
+        </div>}
+      </div>
+    )
+  }
 
   return (
-    <main className="dock" ref={dock} data-file-over={fileOver} aria-label="KULABAR">
-      <div className="app-scroll" hidden={snapshot.entries.length === 0}
+    <main className="dock" ref={dock} data-file-over={fileOver} data-editing={layout.editing} aria-label="KULABAR">
+      <div className="app-scroll" hidden={layout.items.length === 0}
         onWheel={event => { event.currentTarget.scrollLeft += event.deltaY }}>
-        <div className="app-list" ref={icons}>
-          {pinned.length > 0 && <div className="app-group" role="group" aria-label="Pinned apps">{pinned.map(appButton)}</div>}
-          {running.length > 0 && <div className="app-group" role="group" aria-label="Running apps">{running.map(appButton)}</div>}
-        </div>
+        <div className="dock-widgets" ref={icons}>{layout.items.map(renderWidget)}</div>
       </div>
       <div className="bar-controls" ref={controls}>
         <button className="add-app" type="button" onClick={() => run('pick_apps')} title="Pin an app" aria-label="Pin an app">+</button>
-        {error && <button className="bar-error" type="button" title={error} onClick={() => setError('')} role="status">{error}</button>}
-        <Clock />
+        {error && <button className="bar-error" type="button" title={error} onClick={() => { setError(''); setLayoutError('') }} role="status">{error}</button>}
+        <button className="add-app" type="button" aria-label="Widget gallery" title="Widget gallery"
+          onClick={() => run('open_gallery')}>▦</button>
+        <button className="add-app" type="button" aria-label={layout.editing ? 'Finish editing' : 'Edit widgets'}
+          title={layout.editing ? 'Finish editing' : 'Edit widgets'}
+          onClick={() => void change({ type: 'edit', editing: !layout.editing })}>{layout.editing ? '✓' : '✎'}</button>
         <button className="chevron" type="button" title="Settings" aria-label="Open KULABAR settings"
           onClick={() => run('open_settings')}>
           <span aria-hidden="true" />
