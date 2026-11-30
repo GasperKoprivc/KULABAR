@@ -24,12 +24,21 @@ The release executable is in `src-tauri/target/release/`. Installers are in `src
 
 The dock uses acrylic in this phase. Per-monitor DPI changes and Explorer's `TaskbarCreated` broadcast trigger repositioning and registration.
 
+## Apps on the dock
+
+- **+** opens the file picker for Windows executables and shortcuts. You can also drag `.exe` or `.lnk` files onto the dock.
+- On first run, KULABAR offers to import Windows taskbar shortcuts when it finds any. File Explorer is pinned by default.
+- Click an icon to launch, focus, restore, or minimize its window. Middle-click asks Windows to launch it again. Some apps decide to reuse an existing instance.
+- A dot marks a running app. A longer mark shows the focused app, and a count shows how many windows share that icon. Use the right-click menu to select or close a window, or to pin or unpin an app.
+- Drag pinned icons within their group to change their saved order. Unpinned running groups can be reordered for the current session.
+- Pins and their order are saved in `%APPDATA%\com.gasperkoprivc.kulabar\settings.json`. Cached icons are stored separately.
+
 ## Phases
 
 - [x] 1 — project setup
 - [x] 2 — acrylic floating bar
 - [ ] 2b — Liquid Glass renderer
-- [ ] 3 — pinned and running apps
+- [x] 3 — pinned and running apps
 - [ ] 4a — widget framework and gallery
 - [ ] 4b — clocks and weather
 - [ ] 4c — system and file widgets

@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File, OpenOptions},
+    hash::{DefaultHasher, Hash, Hasher},
     io::{self, Read, Write},
     os::windows::process::CommandExt,
     path::{Path, PathBuf},
@@ -137,20 +138,60 @@ fn parent_handle(pid: u32) -> windows::core::Result<Owned<HANDLE>> {
     unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid).map(|handle| Owned::new(handle)) }
 }
 
-pub fn start_watchdog() -> io::Result<()> {
-    let mut child = Command::new(std::env::current_exe()?)
+fn watchdog_executable() -> io::Result<PathBuf> {
+    let source = std::env::current_exe()?;
+    let metadata = fs::metadata(&source)?;
+    let mut version = DefaultHasher::new();
+    source.hash(&mut version);
+    metadata.modified()?.hash(&mut version);
+    metadata.len().hash(&mut version);
+
+    let dir = directory()?.join("watchdog");
+    fs::create_dir_all(&dir)?;
+    let helper = dir.join(format!("taskbar-watchdog-{:016x}.exe", version.finish()));
+    if !helper.is_file() {
+        let temp = dir.join(format!("watchdog-{}.tmp", std::process::id()));
+        fs::copy(source, &temp)?;
+        fs::rename(temp, &helper)?;
+    }
+
+    // A helper from the previous build can finish recovery before its image is removable.
+    for file in fs::read_dir(&dir)?.flatten() {
+        let path = file.path();
+        let name = file.file_name();
+        let name = name.to_string_lossy();
+        if path != helper && name.starts_with("taskbar-watchdog-") && name.ends_with(".exe") {
+            let _ = fs::remove_file(path);
+        }
+    }
+    Ok(helper)
+}
+
+pub fn spawn_watchdog(pid: u32) -> io::Result<()> {
+    Command::new(watchdog_executable()?)
         .arg("--taskbar-watchdog")
+        .arg(pid.to_string())
+        .creation_flags(CREATE_NO_WINDOW.0)
+        .spawn()?;
+    Ok(())
+}
+
+pub fn start_watchdog() -> io::Result<()> {
+    // The launcher exits before we alter the taskbar, so killing the dock's
+    // process tree cannot include the watchdog through a live parent.
+    let mut launcher = Command::new(std::env::current_exe()?)
+        .arg("--spawn-taskbar-watchdog")
         .arg(std::process::id().to_string())
         .creation_flags(CREATE_NO_WINDOW.0)
         .stdout(Stdio::piped())
         .spawn()?;
     let mut ready = [0];
-    child
+    launcher
         .stdout
         .take()
         .expect("watchdog pipe")
         .read_exact(&mut ready)?;
-    if ready != [1] {
+    if !launcher.wait()?.success() || ready != [1] {
         return Err(io::Error::other("taskbar watchdog did not start"));
     }
     Ok(())
