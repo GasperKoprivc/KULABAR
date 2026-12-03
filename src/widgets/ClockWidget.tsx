@@ -107,7 +107,7 @@ export function ClockWidget({ manifest, fields, detail }: { manifest: Manifest; 
     case 'year-progress':
       return <Progress now={now} kind={manifest.id} detail={detail} />
     default:
-      return <time dateTime={now.toISOString()} className="widget-readout">
+      return <time dateTime={now.toISOString()} className="widget-readout digital-clock">
         <strong>{time}</strong><span>{dateText(now, { dateStyle: detail ? 'full' : 'medium' })}</span></time>
   }
 }

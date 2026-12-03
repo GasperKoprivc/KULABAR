@@ -163,13 +163,15 @@ impl Appearance {
     }
 
     pub fn apply_material(self, window: &WebviewWindow) {
-        let base = if self.light() { 237.0 } else { 23.0 };
+        let light = self.light();
+        let base = if light { 237.0 } else { 9.0 };
         let tint = self
             .glass
             .tint
             .0
             .map(|channel| (base * 0.78 + f32::from(channel) * 0.22) as u8);
-        let alpha = (f32::from(self.opacity) * 1.72).round() as u8;
+        // The WebView draws the tinted face and rim; acrylic supplies backdrop blur.
+        let alpha = (f32::from(self.opacity) * if light { 1.55 } else { 1.25 }).round() as u8;
         if alpha == 0 {
             let _ = window_vibrancy::clear_acrylic(window);
         } else {

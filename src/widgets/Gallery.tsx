@@ -32,7 +32,7 @@ function LivePreview({ item, apps }: { item: Manifest; apps: DockEntry[] }) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
-  return <div className="live-preview" ref={reference}>
+  return <div className="live-preview" ref={reference} data-widget={item.id} data-view={item.view}>
     {visible ? <GalleryPreview item={item} apps={apps} /> : <div className="widget-readout"><span>{item.name}</span></div>}
   </div>
 }
@@ -113,7 +113,7 @@ export function Gallery({ selected }: { selected: number }) {
           <div className="preview-grid">
             {matches.filter(item => item.category === label).map(item => {
               const active = layout.items.filter(widget => widget.id === item.id)
-              return <article key={item.id} className="preview-card">
+              return <article key={item.id} className="preview-card" data-size={item.sizes[0]}>
                 <button type="button" className="preview-add" title={`Add ${item.name}`} aria-label={`Add ${item.name}`}
                   data-dragging={dragging === item.id} disabled={item.view === 'apps' && active.length > 0}
                   onPointerDown={start} onPointerMove={event => move(event, item.id)} onPointerUp={() => end(item.id)}

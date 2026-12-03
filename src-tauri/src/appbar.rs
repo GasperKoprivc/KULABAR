@@ -4,9 +4,12 @@ use std::{cell::Cell, io};
 use windows::{
     Win32::{
         Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
-        Graphics::Gdi::{
-            CreateRoundRectRgn, DeleteObject, GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY,
-            MONITORINFO, MonitorFromPoint, SetWindowRgn,
+        Graphics::{
+            Dwm::{DWMNCRP_DISABLED, DWMWA_NCRENDERING_POLICY, DwmSetWindowAttribute},
+            Gdi::{
+                CreateRoundRectRgn, DeleteObject, GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY,
+                MONITORINFO, MonitorFromPoint, SetWindowRgn,
+            },
         },
         UI::{
             HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
@@ -17,7 +20,7 @@ use windows::{
             WindowsAndMessaging::{
                 GetWindowRect, HWND_TOPMOST, PostMessageW, RegisterWindowMessageW, SWP_NOACTIVATE,
                 SetWindowPos, WA_INACTIVE, WM_ACTIVATE, WM_APP, WM_CLIPBOARDUPDATE, WM_DESTROY,
-                WM_DISPLAYCHANGE, WM_DPICHANGED, WM_NCDESTROY,
+                WM_DISPLAYCHANGE, WM_DPICHANGED, WM_NCACTIVATE, WM_NCDESTROY, WM_NCPAINT,
             },
         },
     },
@@ -71,6 +74,16 @@ pub fn attach(hwnd: HWND, appearance: Appearance) -> io::Result<()> {
         || !unsafe { SetWindowSubclass(hwnd, Some(window_proc), SUBCLASS_ID, 0) }.as_bool()
     {
         return Err(io::Error::last_os_error());
+    }
+    // The WebView owns the dock face. Prevent Windows from painting Tao's
+    // underlying caption styles through the translucent surface.
+    unsafe {
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_NCRENDERING_POLICY,
+            std::ptr::from_ref(&DWMNCRP_DISABLED).cast(),
+            size_of_val(&DWMNCRP_DISABLED) as u32,
+        );
     }
     BAR.with(|bar| {
         bar.set(BarState {
@@ -268,6 +281,10 @@ unsafe extern "system" fn window_proc(
             data.lParam = LPARAM((wparam.0 & 0xFFFF != WA_INACTIVE as usize) as isize);
             shell_message(ABM_ACTIVATE, &mut data);
         }
+        WM_NCACTIVATE => {
+            return unsafe { DefSubclassProc(hwnd, message, wparam, LPARAM(-1)) };
+        }
+        WM_NCPAINT => return LRESULT(0),
         WM_CLIPBOARDUPDATE => crate::clipboard::receive(hwnd),
         WM_DESTROY => {
             crate::clipboard::detach(hwnd);

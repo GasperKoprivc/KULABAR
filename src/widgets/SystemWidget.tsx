@@ -50,6 +50,9 @@ function bytes(value: number | null | undefined) {
   while (value >= 1024 && scale < units.length-1) { value /= 1024; scale++ }
   return (scale ? value.toFixed(1) : Math.round(value))+' '+units[scale]
 }
+function speed(value: number | null | undefined) {
+  return value == null ? '—' : bytes(value).replace(/\.0(?= )/, '') + '/s'
+}
 function duration(seconds: number | null | undefined) {
   if (seconds == null) return '—'
   const hours=Math.floor(seconds/3600), minutes=Math.floor(seconds/60)%60
@@ -119,7 +122,10 @@ export function SystemWidget({manifest,fields,detail}: {manifest:Manifest; field
     case 'temperature': content=read(quantity(data.cpu,'°C')+' / '+quantity(data.gpu,'°C'),'CPU / GPU'); break
     case 'network-speed':
       content=<div className="network-summary">
-        {read(bytes(data.down)+'/s','↓ Download · ↑ '+bytes(data.up)+'/s')}
+        <div className="widget-readout network-rates">
+          <strong title={`Download: ${speed(data.down)}`}><i aria-hidden="true">↓</i> {speed(data.down)}</strong>
+          <span title={`Upload: ${speed(data.up)}`}><i aria-hidden="true">↑</i> {speed(data.up)}</span>
+        </div>
         {data.history && <Sparkline values={data.history} />}
       </div>;break
     case 'ping': content=read(quantity(data.ms,' ms'),String(fields.target));break
@@ -171,7 +177,11 @@ export function SystemWidget({manifest,fields,detail}: {manifest:Manifest; field
     case 'show-desktop': content=read('▣','Desktop');break
     case 'disk-usage': {
       const drive=data.items?.find(item=>(item.total??0)>0)
-      content=<>{read(drive ? bytes((drive.total??0)-(drive.available??0)) : '—',drive ? drive.path+' used' : 'No drives')}
+      const used = drive?.total == null ? 0 : Math.max(0, drive.total - (drive.available ?? 0))
+      content=<><div className="widget-readout disk-reading">
+        <strong>{drive ? bytes(used) : '—'}</strong><span>{drive ? drive.path+' used' : 'No drives'}</span>
+        {!detail && !!drive?.total && <meter aria-label="Disk space used" min={0} max={drive.total} value={used} />}
+      </div>
         {detail && fileList(data.items??[],true)}</>
       break
     }

@@ -185,6 +185,7 @@ export function Dock() {
     const block = <Glass variant="tile"><WidgetContent manifest={manifest} fields={widget.fields} widgetKey={widget.key} interactive={!manifest.flyout && !layout.editing} /></Glass>
     return (
       <div className="dock-widget" key={widget.key} data-size={widget.size} data-widget-key={widget.key}
+        data-widget={widget.id} data-view={manifest.view}
         data-app-group={Boolean(apps)} data-moving={movingWidget === widget.key}
         data-target={targetWidget === widget.key && targetWidget !== movingWidget}>
         {apps ? apps.length ? <div className="app-group" role="group" aria-label={manifest.name} inert={layout.editing}>{apps.map(appButton)}</div>

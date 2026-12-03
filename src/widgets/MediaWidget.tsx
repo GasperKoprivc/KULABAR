@@ -43,7 +43,8 @@ function Transport({manifest,detail,interactive}:Props) {
     {!onlyControls && <div className="media-track">
       {media?.thumbnail ? <img src={media.thumbnail} className="album-art" alt="" draggable={false} /> : <span className="album-placeholder" aria-hidden="true">♫</span>}
       <div className="widget-readout">
-        <strong>{media?.title||'Now playing'}</strong><span>{media?.active?media.artist||'Windows media':media?'No active player':'Loading…'}</span>
+        <strong title={media?.title}>{media?.title || 'Now playing'}</strong>
+        <span title={media?.artist}>{media?.active ? media.artist || 'Windows media' : media ? 'No playback' : 'Loading…'}</span>
         {(detail||manifest.id==='now-playing-bar') && !!media?.length &&
           <progress aria-label="Playback progress" max={media.length} value={Math.max(0,Math.min(media.position??0,media.length))} />}
       </div>

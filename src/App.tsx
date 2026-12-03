@@ -6,6 +6,7 @@ import { Flyout } from './widgets/Flyout'
 import './App.css'
 import './widgets/widgets.css'
 import './settings/settings.css'
+import './widgets/compact.css'
 
 export default function App() {
   const params = new URLSearchParams(location.search)

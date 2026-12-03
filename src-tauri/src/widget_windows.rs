@@ -25,7 +25,7 @@ pub async fn open_gallery(app: AppHandle, key: Option<u32>) -> Result<(), String
             None => WebviewWindowBuilder::new(&handle, "gallery", WebviewUrl::App(url.into()))
                 .title("KULABAR Widget Gallery")
                 .theme(theme)
-                .inner_size(870.0, 550.0)
+                .inner_size(1040.0, 625.0)
                 .min_inner_size(610.0, 390.0)
                 .center()
                 .build()?,

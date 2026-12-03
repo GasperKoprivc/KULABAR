@@ -54,7 +54,12 @@ function TodayWeather({ data, fields, warning, clockFirst }: {
   const time = new Intl.DateTimeFormat(undefined, { hour:'numeric', minute:'2-digit', hourCycle:fields.format==='24-hour'?'h23':fields.format==='12-hour'?'h12':undefined }).format(now)
   const day = new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short'}).format(now)
   const temp = degrees(data?.current.temperature_2m,fields.unit)
-  return <Reading value={clockFirst ? time+' · '+temp : day} label={clockFirst ? day : time+' · '+temp} warning={warning} />
+  if (!clockFirst) return <Reading value={day} label={time+' · '+temp} warning={warning} />
+  return <div className="weather-clock">
+    <time className="weather-clock-date" dateTime={now.toISOString()}><strong>{time}</strong><span>{day}</span></time>
+    <span className="weather-clock-temp" title="Current temperature">{temp}</span>
+    {warning && <span className="widget-warning" title={warning} role="img" aria-label={warning}>⚠</span>}
+  </div>
 }
 
 function Forecast({ data, fields, warning, hourly, detail }: {
